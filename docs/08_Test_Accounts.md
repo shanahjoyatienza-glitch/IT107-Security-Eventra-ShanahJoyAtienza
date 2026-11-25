@@ -8,7 +8,7 @@ visible during the demo.
 | Role | Username | Password | Email / inbox | Notes |
 |---|---|---|---|---|
 | Administrator | `admin` | `Admin123!` | configured `ADMIN_EMAIL` | Created directly in the DB, never through registration. Use `/admin/login` (no CAPTCHA there), then OTP. Opens `/admin/dashboard`. |
-| Member | `shanahjoy` | the password typed at registration | `sja.shanahjoyatienza@gmail.com` | Restored/activated on 25 Nov 2026 — see note below. |
+| Member | `shanahjoy` | the password typed at registration | `shanahjoy.archive@example.com` | Kept as an active spare account. Its former Gmail was freed on 25 Nov 2026 for a fresh registration — see note below. |
 | Member | `demo_user1` | `DemoPass123!` | `demo1@example.com` | Spare member for lockout / password-change demos; OTP printed to terminal. |
 | Member | `demo_user2` | `DemoPass123!` | `demo2@example.com` | Spare member for attack tests; OTP printed to terminal. |
 
@@ -27,9 +27,12 @@ visible during the demo.
   during that registration** (the old `Eventra123` hash was not copied over).
 - The 95 `activity_log` rows that reference user id 6 were deliberately **kept** —
   the handout requires the log to be append-only.
+- **Important:** `sja.shanahjoyatienza@gmail.com` is now **free for a new
+  registration**. The username `shanahjoy` is still taken by the spare account,
+  so the new account needs a different username.
 - **Note:** that Gmail address is still the configured `ADMIN_EMAIL` and
-  `SENDER_EMAIL`, so administrator OTPs and alerts continue to arrive there.
-  One inbox can serve both roles.
+  `SENDER_EMAIL`, so registration/login OTPs and administrator alerts all arrive
+  in the same inbox. One inbox can serve both roles.
 
 ## Demo cautions
 
