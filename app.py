@@ -75,6 +75,9 @@ try:
 except (TypeError, ValueError):
     _demo_idle = 0
 IDLE_SECONDS = _demo_idle if _demo_idle > 0 else SEED["idle_minutes"] * 60
+# Anonymous pages (login/register/forgot) hold CSRF + CAPTCHA in the session.
+# They must not expire while someone is still typing a 10-second demo timeout.
+PUBLIC_SESSION_SECONDS = 30 * 60
 IP_WINDOW_SECONDS = 600
 IP_BLOCK_SECONDS = 600
 OTP_MAX_ATTEMPTS = 3
@@ -515,16 +518,20 @@ def _load_session():
                        (sid,)).fetchone()
     now = time.time()
     if row is not None:
+        try:
+            payload = json.loads(row["data"])
+        except (ValueError, TypeError):
+            payload = {}
         idle = now - float(row["last_activity"])
-        if idle > IDLE_SECONDS or now > float(row["absolute_expiry"]):
+        # The short demo idle timeout applies only to authenticated sessions.
+        # Anonymous CSRF/CAPTCHA sessions get a long window instead.
+        idle_limit = IDLE_SECONDS if payload.get("user_id") else PUBLIC_SESSION_SECONDS
+        if idle > idle_limit or now > float(row["absolute_expiry"]):
             conn.execute("DELETE FROM sessions WHERE sid = ?", (sid,))
             conn.commit()
             g.eventra_sid = None
         else:
-            try:
-                g.eventra_session = json.loads(row["data"])
-            except (ValueError, TypeError):
-                g.eventra_session = {}
+            g.eventra_session = payload
     conn.close()
 
 
@@ -561,7 +568,13 @@ def persist_session_and_headers(response):
     if data:
         if not sid:
             sid = secrets.token_urlsafe(32)
-        absolute = now + (7 * 24 * 3600 if data.get("_permanent") else IDLE_SECONDS)
+        if data.get("_permanent"):
+            lifetime = 7 * 24 * 3600
+        elif data.get("user_id"):
+            lifetime = IDLE_SECONDS
+        else:
+            lifetime = PUBLIC_SESSION_SECONDS
+        absolute = now + lifetime
         payload = {k: v for k, v in data.items() if not k.startswith("_")}
         conn.execute("""INSERT INTO sessions (sid, data, last_activity, absolute_expiry)
                         VALUES (?,?,?,?)

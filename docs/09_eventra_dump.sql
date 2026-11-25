@@ -310,6 +310,14 @@ INSERT INTO "activity_log" VALUES(445,'LOGIN_FAILED','demo_user1',23,'127.0.0.1'
 INSERT INTO "activity_log" VALUES(446,'LOGIN_FAILED','demo_user1',23,'127.0.0.1','Python-urllib/3.14','','2026-11-25 10:03:41');
 INSERT INTO "activity_log" VALUES(447,'LOCKOUT_TIER_1','demo_user1',23,'127.0.0.1','Python-urllib/3.14','failures=3','2026-11-25 10:03:41');
 INSERT INTO "activity_log" VALUES(448,'ALERT_EMAIL_SENT','demo_user1',23,'127.0.0.1','Python-urllib/3.14','Failed sign-in attempts on your account','2026-11-25 10:03:41');
+INSERT INTO "activity_log" VALUES(449,'CSRF_REJECTED','',NULL,'127.0.0.1','Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36','login','2026-11-25 10:08:49');
+INSERT INTO "activity_log" VALUES(450,'CSRF_REJECTED','',NULL,'127.0.0.1','Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36','login','2026-11-25 10:09:01');
+INSERT INTO "activity_log" VALUES(451,'CSRF_REJECTED','',NULL,'127.0.0.1','Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36','login','2026-11-25 10:10:21');
+INSERT INTO "activity_log" VALUES(452,'CSRF_REJECTED','',NULL,'127.0.0.1','Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36','login','2026-11-25 10:10:43');
+INSERT INTO "activity_log" VALUES(453,'CSRF_REJECTED','',NULL,'127.0.0.1','Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36','login','2026-11-25 10:11:04');
+INSERT INTO "activity_log" VALUES(454,'CAPTCHA_FAILED','',NULL,'127.0.0.1','Python-urllib/3.14','login','2026-11-25 10:14:10');
+INSERT INTO "activity_log" VALUES(455,'OTP_SENT','',23,'127.0.0.1','Python-urllib/3.14','purpose=login','2026-11-25 10:14:23');
+INSERT INTO "activity_log" VALUES(456,'LOGIN_SUCCESS','demo_user1',23,'127.0.0.1','Python-urllib/3.14','session created','2026-11-25 10:14:23');
 CREATE TABLE alert_events (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         user_id INTEGER NOT NULL,
@@ -386,6 +394,7 @@ INSERT INTO "otps" VALUES(102,28,'register','scrypt:32768:8:1$5FAHXX3vQByqeFBT$7
 INSERT INTO "otps" VALUES(103,29,'register','scrypt:32768:8:1$wPVmFNkC1wj5fod9$1e69f09777fdf5f1faf0d1894eb22da14fe4df2e9438986b397da35d7f007a6bf16796725b04f49d2187bba0ba3999654e08ec7f8f3abf00755959c8c462a7f3','2026-11-25 09:18:51',0,1,0,'2026-11-25 09:15:52','2026-11-25 09:15:52');
 INSERT INTO "otps" VALUES(104,30,'register','scrypt:32768:8:1$e1ZKIA4XeqxkXUkJ$d7dc7ab74b374b552cbbb848e414624ddba2abe80f1d92dfe53d85ae07d49a6edc3c62cafe0fabd7736a67f95cc45bd20bc997a0c1468278e8bcd62398499bed','2026-11-25 09:29:12',0,1,0,'2026-11-25 09:26:12','2026-11-25 09:26:12');
 INSERT INTO "otps" VALUES(106,23,'login','scrypt:32768:8:1$Z6Xv12t40puUrLNG$af6f840049d4fa1927ce781c3c8875fb991691549d7294b26f9fa5653081a9222fa115384dda20a86d4b0487a2ecb3033056f626818aca283c3505d720a86f3d','2026-11-25 09:45:40',0,1,0,'2026-11-25 09:42:40','2026-11-25 09:42:40');
+INSERT INTO "otps" VALUES(109,23,'login','scrypt:32768:8:1$KloPzvYNJLtPRtsg$64520b01c62853a0d882ae0a5ffbfa6dbefd6f121775045f3a65481e2cc21ecc37555dddafc006d3ce3c5a28ba33c56aa51e5a24a1c0c211da17248182cf3b32','2026-11-25 10:17:23',0,0,0,'2026-11-25 10:14:23','2026-11-25 10:14:23');
 CREATE TABLE password_history (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         user_id INTEGER NOT NULL,
@@ -564,9 +573,11 @@ INSERT INTO "sessions" VALUES('zkkSQ3E7RLru-fe9k4PDv48fYk9uWQCA2-mVa9RbD-A','{"c
 INSERT INTO "sessions" VALUES('edy5hCoGY4t0F5elOp0Ukt07mwtkX5ZB7_MoLspU7NA','{"flashes": [{"message": "Please log in to access your dashboard.", "category": "error"}]}',1.795599785352009534e+09,1.795599805352009534e+09);
 INSERT INTO "sessions" VALUES('wNUWQ2eQpWj8zuRYHgiGHjuISjBNKDCAgNj9T5iI-24','{"captcha_login": "ZMDPX", "captcha_q_login": "ZMDPX", "captcha_admin": "7MWSG", "captcha_q_admin": "7MWSG", "captcha_register": "J6M29", "captcha_q_register": "J6M29", "captcha_forgot": "LARYF", "captcha_q_forgot": "LARYF", "csrf": "uEm0JGb_ACmc7sABbglhOHuyjLsRUT5-Wsx95jiQyPQ"}',1.795599865281676531e+09,1.795599885281676531e+09);
 INSERT INTO "sessions" VALUES('ur4r18rnEPEp-Khd5WfWm2dGJl7bxPNmiy2okkvRq_U','{"captcha_login": "8875Z", "captcha_q_login": "8875Z", "captcha_admin": "SMBS8", "captcha_q_admin": "SMBS8", "captcha_register": "DLDZW", "captcha_q_register": "DLDZW", "captcha_forgot": "Y7XJG", "captcha_q_forgot": "Y7XJG", "csrf": "A16aEQnoWuDdJgkIXSjZVsLF0_5LN2SC5ud6w2Gg0ZU"}',1.795599905790946961e+09,1.795599925790946961e+09);
-INSERT INTO "sessions" VALUES('Q-kvok9Ln1rPkhgQwq-Ydch6Q4IixDaqidGb8lyiFzw','{"captcha_login": "VB63A", "captcha_q_login": "VB63A", "captcha_admin": "39SZG", "captcha_q_admin": "39SZG", "captcha_register": "VJT86", "captcha_q_register": "VJT86", "captcha_forgot": "AA3LT", "captcha_q_forgot": "AA3LT", "csrf": "gcHo0etMY5uw7s8atxx1UWKaw457pxT18u330r2tQ9E"}',1.795600245468204737e+09,1.795600265468204737e+09);
 INSERT INTO "sessions" VALUES('_6zviUuVxh9_5Qqav0yDLWhkn7KmNR19JUgyDovS0JQ','{"captcha_login": "KQP9A", "captcha_q_login": "KQP9A", "captcha_admin": "79XLY", "captcha_q_admin": "79XLY", "captcha_register": "HUFMN", "captcha_q_register": "HUFMN", "captcha_forgot": "SWLQF", "captcha_q_forgot": "SWLQF", "csrf": "HHZx-TGpr7vO7VcGBF2g73cOK8m1ta4i_eKMghpjQoo"}',1.795600949057858468e+09,1.795600959057858468e+09);
 INSERT INTO "sessions" VALUES('27XcqHeogVGL8kkUkZwV5WnMV7wmEgEQ-gLLAcXVYJQ','{"captcha_login": "3NSYV", "captcha_q_login": "3NSYV", "captcha_admin": "AQHSZ", "captcha_q_admin": "AQHSZ", "captcha_register": "32SAH", "captcha_q_register": "32SAH", "captcha_forgot": "9NAGM", "captcha_q_forgot": "9NAGM", "csrf": "lF5Fm16Q9TVI1h_c1nFJ2gxilz_4vU6Pn6-IR5Xcgdg", "last_login_username": "demo_user1", "login_failed": 3}',1.795601022214353562e+09,1.795601032214353562e+09);
+INSERT INTO "sessions" VALUES('gTfKsDu_07SvcajQ0VzDqwLsC6l2XgmncyE2qPc36tI','{"csrf": "XBQM5rMZ1QDZAiWfTlBG1lQhr3uOKLZdbikBUb8q_dU"}',1.795601465015946865e+09,1.795601475015946865e+09);
+INSERT INTO "sessions" VALUES('As7-FVBetm100No08PfUfSVm5cCImiO1S7QOIuKjl6Q','{"captcha_login": "ZZUCR", "captcha_q_login": "ZZUCR", "captcha_admin": "65KKT", "captcha_q_admin": "65KKT", "captcha_register": "Q2HXV", "captcha_q_register": "Q2HXV", "captcha_forgot": "G774A", "captcha_q_forgot": "G774A", "csrf": "m-PjXRJTeLylpXexprtfr6W8uqI22GyT_j4vqZ6URn4"}',1.795601609861869573e+09,1.795603409861869573e+09);
+INSERT INTO "sessions" VALUES('HBXHGjGPy9_NRZSXAI_dqPPjobDCGVrTFhFxJRxHxOk','{"csrf": "1DomeLW7EBCkw-mMtLQ_XjY-bfkUK4xq1hB3EDPBTag", "user_id": 23, "user_name": "Demo User One", "user_email": "demo1@example.com", "user_role": "user", "flashes": [{"message": "Welcome, Demo!", "category": "success"}]}',1.795601664008528709e+09,1.795601674008528709e+09);
 CREATE TABLE users (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             first_name TEXT NOT NULL,
@@ -576,7 +587,7 @@ CREATE TABLE users (
             role TEXT NOT NULL DEFAULT 'user',
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         , consent_at TIMESTAMP, consent_version TEXT, security_q1 TEXT, security_a1 TEXT, security_q2 TEXT, security_a2 TEXT, security_q3 TEXT, security_a3 TEXT, id_number TEXT, username TEXT, middle_name TEXT, name_extension TEXT, extension_other TEXT, birthdate TEXT, age INTEGER, purok TEXT, barangay TEXT, city TEXT, province TEXT, country TEXT, zip TEXT, is_active INTEGER NOT NULL DEFAULT 1, verified_at TEXT, ticket_type TEXT, event_date TEXT, ticket_reference_enc TEXT, ticket_reference_hash TEXT, special_requests TEXT, failed_attempts INTEGER NOT NULL DEFAULT 0, lockout_tier INTEGER NOT NULL DEFAULT 0, locked_until TEXT);
-INSERT INTO "users" VALUES(1,'Admin','Eventra','admin@eventra.com','scrypt:32768:8:1$PwoyMJQZY68jq2CD$a52764048e26167e6538acc9fafaba12ac8d13ac7b819ca1ef9868d255f9d8458df2fe1011f976dbcbaa1f4d8c44efccdb17f5da2d2dc99b179f8c3d15ab3e85','admin','2026-11-12 08:05:08',NULL,NULL,NULL,'s',NULL,'s',NULL,'s',NULL,'admin',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1,'2026-11-25 10:02:28',NULL,NULL,NULL,NULL,NULL,0,0,NULL);
+INSERT INTO "users" VALUES(1,'Admin','Eventra','admin@eventra.com','scrypt:32768:8:1$PwoyMJQZY68jq2CD$a52764048e26167e6538acc9fafaba12ac8d13ac7b819ca1ef9868d255f9d8458df2fe1011f976dbcbaa1f4d8c44efccdb17f5da2d2dc99b179f8c3d15ab3e85','admin','2026-11-12 08:05:08',NULL,NULL,NULL,'s',NULL,'s',NULL,'s',NULL,'admin',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1,'2026-11-25 10:13:26',NULL,NULL,NULL,NULL,NULL,0,0,NULL);
 INSERT INTO "users" VALUES(2,'Test','User','test@test.com','scrypt:32768:8:1$CR4NiFZ6JsWqxccB$5952cec8f0057752d16f245aa204c9c60729f397c7e11cb524be93a092fb882191dcc7571aa2751f39ec96a85b51a85bc74cdf28a00d56956dca48df943fffc9','user','2026-11-12 08:07:17',NULL,NULL,NULL,'s',NULL,'s',NULL,'s',NULL,'testuser',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1,NULL,NULL,NULL,NULL,NULL,NULL,0,0,NULL);
 INSERT INTO "users" VALUES(3,'sam','sam','sam@gmail.com','scrypt:32768:8:1$RpqRxChCqO2z0dlk$f34e6d3b7215ed6b10dbd7a29a6379b1726b9cb2588ae99987e39849bd8a77b42a43293720fb5d861642dea5005f0b7ab629e4debb477504a4fc3330e723501a','user','2026-11-12 08:09:37',NULL,NULL,NULL,'s',NULL,'s',NULL,'s',NULL,'samuser',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1,NULL,NULL,NULL,NULL,NULL,NULL,0,0,NULL);
 INSERT INTO "users" VALUES(4,'shanah','joy','shanah@gmail.com','scrypt:32768:8:1$AKKvIWUCr18njfMH$7185b81869e145dad54b8a8afeb93d85ec46fe2916a9c31a3f99479f105acbf45e3d5a7ba8d4d0eaf6a39e8da9d3b1c2b8e6be339886ef4ae83d2d7b69df597d','user','2026-11-15 01:18:36','2026-11-15 01:18:36','v1.0','mother_maiden','s','birth_city','s','first_school','s',NULL,'shanahuser',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1,NULL,NULL,NULL,NULL,NULL,NULL,0,0,NULL);
@@ -613,8 +624,8 @@ DELETE FROM "sqlite_sequence";
 INSERT INTO "sqlite_sequence" VALUES('lab_users',54);
 INSERT INTO "sqlite_sequence" VALUES('users',30);
 INSERT INTO "sqlite_sequence" VALUES('password_history',35);
-INSERT INTO "sqlite_sequence" VALUES('activity_log',448);
-INSERT INTO "sqlite_sequence" VALUES('otps',108);
+INSERT INTO "sqlite_sequence" VALUES('activity_log',456);
+INSERT INTO "sqlite_sequence" VALUES('otps',110);
 INSERT INTO "sqlite_sequence" VALUES('alert_events',7);
 INSERT INTO "sqlite_sequence" VALUES('ip_blocks',2);
 INSERT INTO "sqlite_sequence" VALUES('security_flags',30);

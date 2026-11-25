@@ -28,3 +28,8 @@ resends per 15 minutes, IP block duration **600 s** (10 minutes).
 warning at 5 seconds and a post-logout message. Setting it to `0` restores the
 seeded **8 minutes** for a rubric-exact demonstration. The seed value above is
 unchanged and remains the documented requirement.
+
+The short timeout applies only to **authenticated** sessions. Anonymous
+login/register/forgot pages keep their CSRF token and CAPTCHA answer for 30
+minutes, so a demo user has time to read the image CAPTCHA and type the answer
+without the form being rejected as a CSRF failure.
