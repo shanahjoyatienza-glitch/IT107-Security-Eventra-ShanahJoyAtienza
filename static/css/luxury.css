@@ -795,6 +795,75 @@ body.lux-page .flash-stack {
 .lux-btn:hover:not(:disabled)::after { right: 16px; }
 .lux-btn:active:not(:disabled) { transform: translateY(0) scale(0.99); }
 .lux-btn:disabled { cursor: not-allowed; filter: grayscale(0.5); opacity: 0.6; }
+
+/* Multi-step registration */
+.reg-steps {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 4px;
+  margin: 0 0 24px;
+  padding: 0 0 14px;
+  list-style: none;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.18);
+}
+.reg-step-dot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  color: #6f7a92;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+}
+.reg-step-num {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 50%;
+  font-size: 11px;
+  transition: all 0.3s var(--lux-ease);
+}
+.reg-step-dot.is-current { color: var(--lux-gold-bright); }
+.reg-step-dot.is-current .reg-step-num {
+  border-color: var(--lux-gold-bright);
+  background: rgba(212, 175, 55, 0.16);
+  box-shadow: 0 0 18px rgba(212, 175, 55, 0.28);
+}
+.reg-step-dot.is-done { color: #9fb4d8; }
+.reg-step-dot.is-done .reg-step-num {
+  border-color: rgba(52, 211, 153, 0.5);
+  background: rgba(52, 211, 153, 0.12);
+  color: #34d399;
+}
+.reg-step { display: none; }
+.reg-step.is-active { display: block; animation: luxPop 0.35s ease; }
+/* With JavaScript disabled every section stays visible and the server still
+   validates every field on submit. */
+body.no-js .reg-step { display: block; }
+body.no-js .reg-actions { display: none; }
+.reg-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+.reg-actions .lux-btn { flex: 1; }
+.reg-back {
+  background: rgba(9, 14, 31, 0.85);
+  border: 1px solid rgba(212, 175, 55, 0.32);
+  color: var(--lux-gold-bright);
+  box-shadow: none;
+  animation: none;
+}
+.reg-back::after, #registerSubmit::after { display: none; }
 .lux-btn.is-loading { padding-left: 26px; opacity: 0.85; pointer-events: none; }
 .lux-btn.is-loading::before {
   content: "";

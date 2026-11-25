@@ -2,7 +2,7 @@
 {% from '_macros.html' import text_field, select_field, captcha with context %}
 
 {% block title %}{{ prospect }} - Create Account{% endblock %}
-{% block body_class %}lux-page{% endblock %}
+{% block body_class %}lux-page no-js{% endblock %}
 {% block head %}{% include '_luxury_head.html' %}{% endblock %}
 
 {% set brand_kicker = 'Your next' %}
@@ -13,6 +13,7 @@
   'Your data stays protected',
   'Instant access after verification'
 ] %}
+{% set active_step = (register_step|int) or 1 %}
 
 {% block content %}
 {% include '_luxury_background.html' %}
@@ -26,21 +27,34 @@
         <p class="lux-eyebrow lux-reveal d1">Join the Experience</p>
         <h1 class="lux-title lux-reveal d2">CREATE ACCOUNT</h1>
         <p class="lux-subtitle lux-reveal d3">
-          Tell us a little about yourself. Fields marked <span class="req">*</span> are required.
+          Complete each step to continue. Fields marked <span class="req">*</span> are required.
         </p>
       </header>
+
+      <ol class="reg-steps" aria-label="Registration progress">
+        {% set step_labels = ['Identity Details', 'Address Details', 'Account Details', 'Security Questions', 'Eventra Details'] %}
+        {% for label in step_labels %}
+        <li class="reg-step-dot{% if loop.index < active_step %} is-done{% endif %}{% if loop.index == active_step %} is-current{% endif %}">
+          <span class="reg-step-num">{{ loop.index }}</span>
+          <span class="reg-step-label">{{ label }}</span>
+        </li>
+        {% endfor %}
+      </ol>
 
       <form id="registerForm" class="lux-form lux-reveal d4"
             action="{{ url_for('register') }}" method="POST" novalidate>
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" id="currentStep" name="current_step" value="{{ active_step }}">
 
         <div class="lux-honeypot" aria-hidden="true">
           <label for="website">Website</label>
           <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
         </div>
 
-        <section aria-labelledby="lux-id-heading">
-          <h3 class="lux-section-label" id="lux-id-heading"><span>01</span> Identity</h3>
+        <!-- STEP 1: Identity Details -->
+        <section class="reg-step{% if active_step == 1 %} is-active{% endif %}" data-step="1"
+                 aria-labelledby="lux-id-heading">
+          <h3 class="lux-section-label" id="lux-id-heading"><span>01</span> Identity Details</h3>
           <div class="lux-field-grid">
             {{ text_field('id_number', 'ID Number', form_values.get('id_number', ''), true, 'text', 'xxxx-xxxx') }}
             {{ text_field('birthdate', 'Birthdate', form_values.get('birthdate', ''), true, 'date') }}
@@ -55,10 +69,15 @@
             {{ select_field('name_extension', 'Name Extension', name_extensions, form_values.get('name_extension', ''), false) }}
             {{ text_field('extension_other', 'Extension (Other)', form_values.get('extension_other', ''), false, 'text', 'I, II, III, IV, IX, X') }}
           </div>
+          <div class="reg-actions">
+            <button type="button" class="lux-btn reg-next" data-next="2">Next</button>
+          </div>
         </section>
 
-        <section aria-labelledby="lux-address-heading">
-          <h3 class="lux-section-label" id="lux-address-heading"><span>02</span> Address</h3>
+        <!-- STEP 2: Address Details -->
+        <section class="reg-step{% if active_step == 2 %} is-active{% endif %}" data-step="2"
+                 aria-labelledby="lux-address-heading">
+          <h3 class="lux-section-label" id="lux-address-heading"><span>02</span> Address Details</h3>
           <div class="lux-field-grid">
             {{ text_field('purok', 'Purok / Street', form_values.get('purok', ''), true, 'text', 'Street or purok') }}
             {{ text_field('barangay', 'Barangay', form_values.get('barangay', ''), true) }}
@@ -71,10 +90,16 @@
             {{ text_field('country', 'Country', form_values.get('country', ''), true) }}
             {{ text_field('zip', 'ZIP Code', form_values.get('zip', ''), true, 'text', '4 digits') }}
           </div>
+          <div class="reg-actions">
+            <button type="button" class="lux-btn reg-back" data-back="1">Back</button>
+            <button type="button" class="lux-btn reg-next" data-next="3">Next</button>
+          </div>
         </section>
 
-        <section aria-labelledby="lux-account-heading">
-          <h3 class="lux-section-label" id="lux-account-heading"><span>03</span> Account</h3>
+        <!-- STEP 3: Account Details -->
+        <section class="reg-step{% if active_step == 3 %} is-active{% endif %}" data-step="3"
+                 aria-labelledby="lux-account-heading">
+          <h3 class="lux-section-label" id="lux-account-heading"><span>03</span> Account Details</h3>
           {{ text_field('email', 'Email', form_values.get('email', ''), true, 'email', 'name@example.com') }}
           {{ text_field('username', 'Username', form_values.get('username', ''), true, 'text', '8-16 letters and digits') }}
           <span class="field-hint" id="usernameStatus" aria-live="polite"></span>
@@ -110,9 +135,15 @@
           </div>
 
           {{ text_field('confirm_password', 'Re-enter Password', '', true, 'password', 'Confirm your password') }}
+          <div class="reg-actions">
+            <button type="button" class="lux-btn reg-back" data-back="2">Back</button>
+            <button type="button" class="lux-btn reg-next" data-next="4">Next</button>
+          </div>
         </section>
 
-        <section aria-labelledby="lux-security-heading">
+        <!-- STEP 4: Security Questions -->
+        <section class="reg-step{% if active_step == 4 %} is-active{% endif %}" data-step="4"
+                 aria-labelledby="lux-security-heading">
           <h3 class="lux-section-label" id="lux-security-heading"><span>04</span> Security Questions</h3>
           {% for i in (1, 2, 3) %}
             <div class="field">
@@ -128,13 +159,20 @@
             <div class="field">
               <label for="security_a{{ i }}">Your Answer<span class="req">*</span></label>
               <input id="security_a{{ i }}" name="security_a{{ i }}" type="text" autocomplete="off"
-                     placeholder="Letters and spaces only">
+                     placeholder="Letters and spaces only"
+                     value="{{ form_values.get('security_a' ~ i, '') }}">
               <span class="field-error" id="err-security_a{{ i }}">{{ form_errors.get('security_a' ~ i, '') }}</span>
             </div>
           {% endfor %}
+          <div class="reg-actions">
+            <button type="button" class="lux-btn reg-back" data-back="3">Back</button>
+            <button type="button" class="lux-btn reg-next" data-next="5">Next</button>
+          </div>
         </section>
 
-        <section aria-labelledby="lux-event-heading">
+        <!-- STEP 5: Eventra Details -->
+        <section class="reg-step{% if active_step == 5 %} is-active{% endif %}" data-step="5"
+                 aria-labelledby="lux-event-heading">
           <h3 class="lux-section-label" id="lux-event-heading"><span>05</span> Eventra Details</h3>
           {{ select_field('ticket_type', 'Ticket Type', ticket_types, form_values.get('ticket_type', ''), true) }}
           <div class="lux-field-grid">
@@ -142,9 +180,7 @@
             {{ text_field('ticket_reference', 'Ticket Reference', form_values.get('ticket_reference', ''), true, 'text', 'xxxx-xxxx') }}
           </div>
           {{ text_field('special_requests', 'Special Requests', form_values.get('special_requests', ''), false, 'text', 'Optional notes') }}
-        </section>
 
-        <section aria-labelledby="lux-privacy-heading">
           <h3 class="lux-section-label" id="lux-privacy-heading"><span>06</span> Privacy</h3>
           <label class="lux-privacy lux-check">
             <input type="checkbox" name="privacy_consent" value="1">
@@ -155,11 +191,14 @@
             </span>
           </label>
           <span class="field-error" id="err-privacy_consent">{{ form_errors.get('privacy_consent', '') }}</span>
+
+          {{ captcha('register') }}
+
+          <div class="reg-actions">
+            <button type="button" class="lux-btn reg-back" data-back="4">Back</button>
+            <button type="submit" id="registerSubmit" class="lux-btn">Create Account</button>
+          </div>
         </section>
-
-        {{ captcha('register') }}
-
-        <button type="submit" id="registerSubmit" class="lux-btn">Create Account</button>
       </form>
 
       <footer class="lux-form-foot">

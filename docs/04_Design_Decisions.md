@@ -108,7 +108,22 @@ per-character rotation by Pillow, stored only in the server-side session, compar
 case-insensitively, and refreshed after every attempt. No third-party secret is
 needed, and the answer never reaches the browser except as the rendered image.
 
-## 13. Prospect name and header layout (§3)
+## 13. Multi-step registration (new requirement)
+
+The single registration form is now split into five gated steps: Identity
+Details, Address Details, Account Details, Security Questions, and Eventra
+Details (with Privacy consent and CAPTCHA). Each **Next** button re-runs the
+same field rules as the server for its own step before showing the next step;
+an invalid or empty required field keeps the user on the current step and shows
+the exact message beneath that field. **Back** is always available and never
+discards entered values. A five-dot step indicator shows progress. Submit runs
+every step's checks again and the Flask route still repeats all validation on
+the server, so hiding sections with browser tools cannot bypass a required
+field. When the server finds an error it re-renders the form on the first step
+containing that error. With JavaScript disabled, all sections stay visible and
+the server-side validation still applies (handout S3).
+
+## 14. Prospect name and header layout (§3)
 
 The 5-item member header (Home / Dashboard / History / Notifications / Logout) is
 a deliberate extension of the handout's Home / Log-out requirement: it makes the

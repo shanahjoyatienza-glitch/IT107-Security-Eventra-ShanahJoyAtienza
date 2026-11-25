@@ -42,6 +42,7 @@ Messages are defined server-side in `app.py` (`validate_name`, `validate_registr
 | Security question 1–3 | Not one of your three seeded questions | `Please choose a valid security question.` |
 | Security answer 1–3 | Wrong length or characters | `Answer must be 2-50 characters, letters and spaces only, with no double spaces.` |
 | Privacy consent | Box not ticked | `You must agree to the Privacy Notice to register.` |
+| CAPTCHA | Empty answer on final registration step | `Please enter the CAPTCHA characters.` |
 | CAPTCHA | Wrong answer | `CAPTCHA code did not match. Click Refresh and type the current code exactly.` |
 
 ## System fields

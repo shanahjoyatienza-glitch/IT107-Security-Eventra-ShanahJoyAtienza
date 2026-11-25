@@ -624,6 +624,7 @@ def inject_common():
         "form_errors": s.pop("form_errors", {}),
         "form_values": s.pop("form_values", {}),
         "active_tab": s.pop("active_tab", "login"),
+        "register_step": s.pop("register_step", 1),
         "s": s,
         "prospect": PROSPECT,
         "system_name": SYSTEM_NAME,
@@ -1234,6 +1235,19 @@ def register():
     errors, values = validate_registration(request.form)
     if errors:
         sess()["form_errors"] = errors
+        step_fields = {
+            1: ("id_number", "birthdate", "first_name", "middle_name", "last_name",
+                "name_extension", "extension_other"),
+            2: ("purok", "barangay", "city", "province", "country", "zip"),
+            3: ("email", "username", "password", "confirm_password"),
+            4: ("security_q1", "security_q2", "security_q3",
+                "security_a1", "security_a2", "security_a3"),
+            5: ("ticket_type", "event_date", "ticket_reference", "special_requests",
+                "privacy_consent"),
+        }
+        first_step = next((step for step in range(1, 6)
+                           if any(k in errors for k in step_fields[step])), 5)
+        sess()["register_step"] = first_step
         form_values = {k: val for k, val in values.items()
                        if not k.startswith("security_a")}
         # Keep the read-only Age visible even when JavaScript is turned off.

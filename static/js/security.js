@@ -2,6 +2,8 @@
 (function () {
   'use strict';
 
+  if (document.body) { document.body.classList.remove('no-js'); }
+
   function el(id) { return document.getElementById(id); }
   function setError(name, message) {
     var target = el('err-' + name);
@@ -211,95 +213,167 @@
     return '';
   }
 
-  /* ---- Registration validation ----------------------------------------- */
+  /* ---- Registration: real multi-step validation ------------------------- */
   if (registerForm) {
-    registerForm.addEventListener('submit', function (e) {
+    var stepSections = Array.prototype.slice.call(registerForm.querySelectorAll('.reg-step'));
+    var stepInput = el('currentStep');
+    var STEP_FIELDS = {
+      1: ['id_number', 'birthdate', 'first_name', 'middle_name', 'last_name', 'name_extension', 'extension_other'],
+      2: ['purok', 'barangay', 'city', 'province', 'country', 'zip'],
+      3: ['email', 'username', 'password', 'confirm_password'],
+      4: ['security_q1', 'security_q2', 'security_q3', 'security_a1', 'security_a2', 'security_a3'],
+      5: ['ticket_type', 'event_date', 'ticket_reference', 'special_requests', 'privacy_consent', 'captcha-register']
+    };
+
+    function currentStep() {
+      return parseInt(stepInput ? stepInput.value : '1', 10) || 1;
+    }
+    function showStep(n) {
+      stepSections.forEach(function (section) {
+        section.classList.toggle('is-active', parseInt(section.dataset.step, 10) === n);
+      });
+      if (stepInput) { stepInput.value = String(n); }
+      var dots = document.querySelectorAll('.reg-step-dot');
+      for (var i = 0; i < dots.length; i++) {
+        dots[i].classList.toggle('is-current', i + 1 === n);
+        dots[i].classList.toggle('is-done', i + 1 < n);
+      }
+    }
+    function collectErrors(step) {
       var errors = {};
+      function wanted(s) { return step === 0 || step === s; }
       function check(name, message) { if (message) { errors[name] = message; } }
 
-      check('id_number', /^\d{4}-\d{4}$/.test(value('id_number')) ? '' : 'ID Number must follow the format xxxx-xxxx.');
-      check('first_name', validateName(value('first_name'), 'First Name', true));
-      check('middle_name', validateName(value('middle_name'), 'Middle Name', false));
-      check('last_name', validateName(value('last_name'), 'Family Name', true));
-      var ext = value('name_extension');
-      if (ext && ['Jr.', 'Sr.', 'Other'].indexOf(ext) === -1) { check('name_extension', 'Please select a valid name extension.'); }
-      if (ext === 'Other' && ['I', 'II', 'III', 'IV', 'IX', 'X'].indexOf(value('extension_other')) === -1) {
-        check('extension_other', 'Please enter a valid extension (I, II, III, IV, IX or X).');
-      }
-
-      var bday = value('birthdate');
-      if (!bday) { check('birthdate', 'Birthdate is required.'); }
-      else {
-        var born = new Date(bday + 'T00:00:00');
-        var now = new Date();
-        if (isNaN(born.getTime())) { check('birthdate', 'Please enter a valid birthdate.'); }
-        else if (born > now) { check('birthdate', 'Birthdate cannot be in the future.'); }
+      if (wanted(1)) {
+        check('id_number', /^\d{4}-\d{4}$/.test(value('id_number')) ? '' : 'ID Number must follow the format xxxx-xxxx.');
+        check('first_name', validateName(value('first_name'), 'First Name', true));
+        check('middle_name', validateName(value('middle_name'), 'Middle Name', false));
+        check('last_name', validateName(value('last_name'), 'Family Name', true));
+        var ext = value('name_extension');
+        if (ext && ['Jr.', 'Sr.', 'Other'].indexOf(ext) === -1) { check('name_extension', 'Please select a valid name extension.'); }
+        if (ext === 'Other' && ['I', 'II', 'III', 'IV', 'IX', 'X'].indexOf(value('extension_other')) === -1) {
+          check('extension_other', 'Please enter a valid extension (I, II, III, IV, IX or X).');
+        }
+        var bday = value('birthdate');
+        if (!bday) { check('birthdate', 'Birthdate is required.'); }
         else {
-          var age = now.getFullYear() - born.getFullYear();
-          if (now.getMonth() < born.getMonth() || (now.getMonth() === born.getMonth() && now.getDate() < born.getDate())) { age--; }
-          if (age < 18) { check('birthdate', 'You must be at least 18 years old to register.'); }
+          var born = new Date(bday + 'T00:00:00');
+          var now = new Date();
+          if (isNaN(born.getTime())) { check('birthdate', 'Please enter a valid birthdate.'); }
+          else if (born > now) { check('birthdate', 'Birthdate cannot be in the future.'); }
+          else {
+            var age = now.getFullYear() - born.getFullYear();
+            if (now.getMonth() < born.getMonth() || (now.getMonth() === born.getMonth() && now.getDate() < born.getDate())) { age--; }
+            if (age < 18) { check('birthdate', 'You must be at least 18 years old to register.'); }
+          }
         }
       }
 
-      var purok = value('purok');
-      if (!purok) { check('purok', 'Purok / Street is required.'); }
-      else if (purok.length < 3 || purok.length > 50 || !/^[A-Za-z0-9]+(?: [A-Za-z0-9]+)*$/.test(purok)) {
-        check('purok', 'Purok / Street must be 3-50 letters, digits and single spaces.');
-      }
-      check('barangay', titlePlace(value('barangay'), 'Barangay'));
-      check('city', titlePlace(value('city'), 'Municipality / City'));
-      check('province', titlePlace(value('province'), 'Province'));
-      check('country', titlePlace(value('country'), 'Country'));
-      check('zip', /^\d{4}$/.test(value('zip')) ? '' : 'ZIP Code must be exactly 4 digits.');
-
-      var email = value('email');
-      if (!email) { check('email', 'Email is required.'); }
-      else if (email.length > 100 || !/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(email)) {
-        check('email', 'Please enter a valid email address.');
-      }
-      var user = value('username');
-      if (!/^[A-Za-z][A-Za-z0-9]{7,15}$/.test(user)) {
-        check('username', 'Username must be 8 to 16 characters, start with a letter, and use letters and digits only.');
-      }
-      var pass = registerForm.querySelector('[name="password"]');
-      var confirm = registerForm.querySelector('[name="confirm_password"]');
-      if (!pass || !pass.value || !confirm || !confirm.value) { check('password', 'Password and Re-enter Password are required.'); }
-      else if (pass.value !== confirm.value) { check('confirm_password', 'Passwords do not match.'); }
-      else if (strengthOf(pass.value) === 'Weak') {
-        check('password', 'Password must be at least 8 characters and include a letter and a number.');
+      if (wanted(2)) {
+        var purok = value('purok');
+        if (!purok) { check('purok', 'Purok / Street is required.'); }
+        else if (purok.length < 3 || purok.length > 50 || !/^[A-Za-z0-9]+(?: [A-Za-z0-9]+)*$/.test(purok)) {
+          check('purok', 'Purok / Street must be 3-50 letters, digits and single spaces.');
+        }
+        check('barangay', titlePlace(value('barangay'), 'Barangay'));
+        check('city', titlePlace(value('city'), 'Municipality / City'));
+        check('province', titlePlace(value('province'), 'Province'));
+        check('country', titlePlace(value('country'), 'Country'));
+        check('zip', /^\d{4}$/.test(value('zip')) ? '' : 'ZIP Code must be exactly 4 digits.');
       }
 
-      for (var i = 1; i <= 3; i++) {
-        if (!value('security_q' + i)) { check('security_q' + i, 'Please choose a valid security question.'); }
-        var answer = value('security_a' + i);
-        if (answer.length < 2 || answer.length > 50 || !/^[A-Za-z]+(?: [A-Za-z]+)*$/.test(answer)) {
-          check('security_a' + i, 'Answer must be 2-50 characters, letters and spaces only, with no double spaces.');
+      if (wanted(3)) {
+        var email = value('email');
+        if (!email) { check('email', 'Email is required.'); }
+        else if (email.length > 100 || !/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(email)) {
+          check('email', 'Please enter a valid email address.');
+        }
+        if (!/^[A-Za-z][A-Za-z0-9]{7,15}$/.test(value('username'))) {
+          check('username', 'Username must be 8 to 16 characters, start with a letter, and use letters and digits only.');
+        }
+        var pass = registerForm.querySelector('[name="password"]');
+        var confirm = registerForm.querySelector('[name="confirm_password"]');
+        if (!pass || !pass.value || !confirm || !confirm.value) { check('password', 'Password and Re-enter Password are required.'); }
+        else if (pass.value !== confirm.value) { check('confirm_password', 'Passwords do not match.'); }
+        else if (strengthOf(pass.value) === 'Weak') {
+          check('password', 'Password must be at least 8 characters and include a letter and a number.');
         }
       }
 
-      var ticketTypes = ['General Admission', 'VIP', 'Student'];
-      if (ticketTypes.indexOf(value('ticket_type')) === -1) { check('ticket_type', 'Please select a valid ticket type.'); }
-      var eventDate = value('event_date');
-      var eventObj = eventDate ? new Date(eventDate + 'T00:00:00') : null;
-      var todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
-      if (!eventDate || isNaN(eventObj.getTime()) || eventObj < todayStart) {
-        check('event_date', 'Event Date must be a valid date and cannot be in the past.');
+      if (wanted(4)) {
+        for (var i = 1; i <= 3; i++) {
+          if (!value('security_q' + i)) { check('security_q' + i, 'Please choose a valid security question.'); }
+          var answer = value('security_a' + i);
+          if (answer.length < 2 || answer.length > 50 || !/^[A-Za-z]+(?: [A-Za-z]+)*$/.test(answer)) {
+            check('security_a' + i, 'Answer must be 2-50 characters, letters and spaces only, with no double spaces.');
+          }
+        }
       }
-      check('ticket_reference', /^\d{4}-\d{4}$/.test(value('ticket_reference')) ? '' : 'Ticket Reference must follow the format xxxx-xxxx.');
-      var special = value('special_requests');
-      if (special && (special.length > 200 || !/^[A-Za-z0-9 ,.]+$/.test(special))) {
-        check('special_requests', 'Special Requests may contain letters, digits, spaces, commas and periods only (200 characters or fewer).');
-      }
-      var consent = document.getElementsByName('privacy_consent')[0];
-      if (!consent || !consent.checked) { check('privacy_consent', 'You must agree to the Privacy Notice to register.'); }
 
+      if (wanted(5)) {
+        var ticketTypes = ['General Admission', 'VIP', 'Student'];
+        if (ticketTypes.indexOf(value('ticket_type')) === -1) { check('ticket_type', 'Please select a valid ticket type.'); }
+        var eventDate = value('event_date');
+        var eventObj = eventDate ? new Date(eventDate + 'T00:00:00') : null;
+        var todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
+        if (!eventDate || isNaN(eventObj.getTime()) || eventObj < todayStart) {
+          check('event_date', 'Event Date must be a valid date and cannot be in the past.');
+        }
+        check('ticket_reference', /^\d{4}-\d{4}$/.test(value('ticket_reference')) ? '' : 'Ticket Reference must follow the format xxxx-xxxx.');
+        var special = value('special_requests');
+        if (special && (special.length > 200 || !/^[A-Za-z0-9 ,.]+$/.test(special))) {
+          check('special_requests', 'Special Requests may contain letters, digits, spaces, commas and periods only (200 characters or fewer).');
+        }
+        var consent = registerForm.querySelector('[name="privacy_consent"]');
+        if (!consent || !consent.checked) { check('privacy_consent', 'You must agree to the Privacy Notice to register.'); }
+        check('captcha-register', value('captcha_text') ? '' : 'Please enter the CAPTCHA characters.');
+      }
+      return errors;
+    }
+    function paint(errors) {
       Object.keys(errors).forEach(function (name) { setError(name, errors[name]); });
+    }
+    function firstStepWithErrors(errors) {
+      for (var s = 1; s <= 5; s++) {
+        var hit = STEP_FIELDS[s].some(function (key) { return !!errors[key]; });
+        if (hit) { return s; }
+      }
+      return 5;
+    }
+    function focusFirstError(errors) {
+      var step = firstStepWithErrors(errors);
+      showStep(step);
+      for (var i = 0; i < STEP_FIELDS[step].length; i++) {
+        var node = el('err-' + STEP_FIELDS[step][i]);
+        if (node && node.textContent) { node.scrollIntoView({ block: 'center' }); break; }
+      }
+    }
+
+    registerForm.querySelectorAll('.reg-next').forEach(function (button) {
+      button.addEventListener('click', function () {
+        var errors = collectErrors(currentStep());
+        paint(errors);
+        if (Object.keys(errors).length) {
+          focusFirstError(errors);
+          return;
+        }
+        showStep(parseInt(button.dataset.next, 10));
+      });
+    });
+    registerForm.querySelectorAll('.reg-back').forEach(function (button) {
+      button.addEventListener('click', function () {
+        showStep(parseInt(button.dataset.back, 10));
+      });
+    });
+    registerForm.addEventListener('submit', function (e) {
+      var errors = collectErrors(0);
+      paint(errors);
       if (Object.keys(errors).length) {
         e.preventDefault();
-        var first = el('err-' + Object.keys(errors)[0]);
-        if (first) { first.scrollIntoView({ block: 'center' }); }
+        focusFirstError(errors);
       }
     });
+    showStep(currentStep());
   }
 
   /* ---- Login validation ------------------------------------------------- */
