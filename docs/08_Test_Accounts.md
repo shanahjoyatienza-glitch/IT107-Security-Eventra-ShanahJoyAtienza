@@ -30,8 +30,11 @@ visible during the demo.
   archive email) and 27 (`shanahjoyatienza`, typo Gmail) were deleted with their
   OTPs, password history and sessions. A safety copy is kept at
   `eventra_before_delete_two_accounts.db` (ignored by Git).
-- **Important:** both `sja.shanahjoyatienza@gmail.com` and the username `shanahjoy`
-  are now **free for a new registration**.
+- On 26 Nov 2026 user 30 (`atienzashanah`, `sja.shanahjoyatienza@gmail.com`) was
+  also deleted at the owner's request so the Gmail could be registered fresh.
+  A safety copy is kept at `eventra_before_delete_atienzashanah.db` (ignored by Git).
+- **Important:** `sja.shanahjoyatienza@gmail.com` is now **free for a new
+  registration**. The username `atienzashanah` is free as well.
 - **Note:** that Gmail address is still the configured `ADMIN_EMAIL` and
   `SENDER_EMAIL`, so registration/login OTPs and administrator alerts all arrive
   in the same inbox. One inbox can serve both roles.
