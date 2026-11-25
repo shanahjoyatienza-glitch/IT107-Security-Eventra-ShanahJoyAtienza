@@ -43,8 +43,8 @@ visible during the demo.
   (60-second cooldown, 3 resends per 15 minutes).
 - Lockout tiers are 23 / 46 / 92 seconds at 3 / 6 / 9 consecutive failures;
   an alert email is sent once per tier.
-- **Idle timeout is currently 20 seconds for the live demo** (warning appears at
-  10 seconds, then `You have been logged out due to inactivity.`). This is a
+- **Idle timeout is currently 10 seconds for the live demo** (warning appears at
+  5 seconds, then `You have been logged out due to inactivity.`). This is a
   config override, not a change to the seeded 8-minute value. Set
   `DEMO_IDLE_SECONDS = 0` in the private config to restore the rubric-exact
   eight minutes; the countdown will then match the seed table.
