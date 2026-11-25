@@ -1486,13 +1486,20 @@ def forgot_password_start():
     user = get_user(identifier)
     s = sess()
     s["pwreset_stage"] = "question"
+    s.pop("pwreset_chosen", None)
     s["pwreset_user_id"] = user["id"] if user else None
     s["pwreset_username"] = identifier
     registered = [user[f"security_q{i}"] for i in (1, 2, 3)] if user else []
-    s["pwreset_questions"] = (
-        [SECURITY_QUESTIONS.get(q, QUESTION_BANK.get(q, q)) for q in registered if q]
-        if registered else list(SECURITY_QUESTIONS.values())
-    )
+    # Store the exact stored question values (Q1/Q4/Q6 for new registrations,
+    # legacy keys for older rows) so the server can find the matching hash.
+    # Keep exactly three choices even for unknown users (no enumeration).
+    allowed = [q for q in registered if q][:3]
+    for q in list(SECURITY_QUESTIONS) + list(QUESTION_BANK):
+        if len(allowed) >= 3:
+            break
+        if q not in allowed:
+            allowed.append(q)
+    s["pwreset_questions"] = allowed
     if user:
         log_event("RESET_REQUESTED", identifier, user["id"])
     return redirect(url_for("forgot_password_verify_page"))
@@ -1503,7 +1510,8 @@ def forgot_password_verify_page():
     if sess().get("pwreset_stage") != "question":
         return redirect(url_for("forgot_password_page"))
     return render_template("forgot_password_verify.html",
-                           questions=sess().get("pwreset_questions", []))
+                           questions_list=sess().get("pwreset_questions", []),
+                           chosen_question=sess().get("pwreset_chosen", ""))
 
 
 @app.route("/forgot-password/verify", methods=["POST"])
@@ -1511,34 +1519,50 @@ def forgot_password_verify_submit():
     s = sess()
     if s.get("pwreset_stage") != "question":
         return redirect(url_for("forgot_password_page"))
-    answers = [_normalize_answer(request.form.get(f"security_a{i}", "")) for i in (1, 2, 3)]
-    repeats = [_normalize_answer(request.form.get(f"security_repeat{i}", "")) for i in (1, 2, 3)]
-    if answers != repeats:
-        flash_msg("Answers do not match.", "error")
+    chosen = (request.form.get("security_q") or "").strip()
+    allowed = s.get("pwreset_questions", [])
+    match = next((q for q in allowed if q.lower() == chosen.lower()), None)
+    s["pwreset_chosen"] = match or chosen
+    if match is None:
+        s["form_errors"] = {"security_q": "Please choose one of your registered questions."}
         return redirect(url_for("forgot_password_verify_page"))
+    chosen = match
+
+    answer = _normalize_answer(request.form.get("security_answer", ""))
+    repeat = _normalize_answer(request.form.get("security_repeat", ""))
+    if answer != repeat:
+        s["form_errors"] = {"security_repeat": "Answers do not match."}
+        return redirect(url_for("forgot_password_verify_page"))
+    if not 2 <= len(answer) <= 50 or not re.fullmatch(r"[A-Za-z]+(?: [A-Za-z]+)*", answer):
+        s["form_errors"] = {"security_answer":
+                            "Answer must be 2-50 characters, letters and spaces only, with no double spaces."}
+        return redirect(url_for("forgot_password_verify_page"))
+
     uid = s.get("pwreset_user_id")
     user = None
     if uid:
         conn = get_db_connection()
         user = conn.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
         conn.close()
-    correct = False
+
+    # Find which of the user's three registered slots owns the chosen question.
+    target_hash = None
     if user and user["is_active"]:
-        hashes = [user[f"security_a{i}"] for i in (1, 2, 3)]
-        if all(hashes):
-            correct = all(check_password_hash(hashes[i - 1], answers[i - 1])
-                          for i in (1, 2, 3))
-        else:
-            # Admin and legacy rows have no registered answers: fail generically
-            # instead of passing None to check_password_hash (which raises 500).
-            check_password_hash(DUMMY_HASH, answers[0])
+        for i in (1, 2, 3):
+            if user[f"security_q{i}"] == chosen:
+                target_hash = user[f"security_a{i}"]
+                break
+    correct = False
+    if target_hash:
+        correct = check_password_hash(target_hash, answer)
     else:
-        check_password_hash(DUMMY_HASH, answers[0])
-    generic = "One or more answers are incorrect."
+        # Unknown user, admin, or legacy row with no answer: spend the same hash
+        # work and fail generically instead of passing None (which raises 500).
+        check_password_hash(DUMMY_HASH, answer)
     if not correct:
         if user:
             record_failure(user, s.get("pwreset_username", ""))
-        flash_msg(generic, "error")
+        flash_msg("One or more answers are incorrect.", "error")
         return redirect(url_for("forgot_password_verify_page"))
 
     conn = get_db_connection()
@@ -1547,6 +1571,7 @@ def forgot_password_verify_submit():
     recipient = delivery_email(user)
     s["otp_context"] = {"user_id": user["id"], "purpose": "reset",
                         "email": recipient, "name": user["first_name"]}
+    s.pop("pwreset_chosen", None)
     send_otp_email_async(recipient, "reset", code, expires)
     flash_msg("A password reset code has been sent to your email.", "success")
     return redirect(url_for("verify_otp_page"))

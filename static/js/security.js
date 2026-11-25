@@ -315,6 +315,28 @@
     });
   }
 
+  /* ---- Forgot-password: choose one question, answer it twice ------------- */
+  var forgotVerifyForm = el('forgotVerifyForm');
+  if (forgotVerifyForm) {
+    forgotVerifyForm.addEventListener('submit', function (e) {
+      var bad = false;
+      var chosen = forgotVerifyForm.querySelector('input[name="security_q"]:checked');
+      if (!chosen) {
+        setError('security_q', 'Please choose one of your registered questions.');
+        bad = true;
+      } else { setError('security_q', ''); }
+      var answer = forgotVerifyForm.querySelector('[name="security_answer"]');
+      var repeat = forgotVerifyForm.querySelector('[name="security_repeat"]');
+      if (answer && repeat) {
+        if (answer.value.trim() !== repeat.value.trim()) {
+          setError('security_repeat', 'Answers do not match.');
+          bad = true;
+        } else { setError('security_repeat', ''); }
+      }
+      if (bad) { e.preventDefault(); }
+    });
+  }
+
   /* ---- Reset password validation ---------------------------------------- */
   var resetForm = el('resetForm');
   if (resetForm) {

@@ -49,8 +49,10 @@ back to the login page.
 ## 6. How the verified user reaches Change Password (§10)
 
 Forgot Password is a staged server-side flow in the session:
-`pwreset_stage = "question"` → correct hashed answers → `create_otp(..., "reset")`
-→ `otp_context` → correct OTP sets `pwreset_otp_ok` and `pwreset_user_id` only then.
+`pwreset_stage = "question"` → the user **chooses one** of their three registered
+questions and answers it twice → the server checks the answer against the hash
+stored in that question's slot → `create_otp(..., "reset")` → `otp_context` →
+correct OTP sets `pwreset_otp_ok` and `pwreset_user_id` only then.
 `/reset-password` refuses direct URL access unless both flags are present, and the
 flags are popped on success, making the reset single-use. The session ID is server
 side, so a user cannot forge these flags from the browser.

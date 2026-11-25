@@ -67,8 +67,10 @@ Messages are defined server-side in `app.py` (`validate_name`, `validate_registr
 | Wrong OTP | `Invalid verification code. Use only the newest code from your email. <n> attempt(s) remaining.` |
 | OTP exhausted / cancelled | `This code is no longer valid. Please request a new one.` |
 | OTP expired | `The verification code has expired. Please request a new one.` |
+| No question chosen at recovery | `Please choose one of your registered questions.` |
 | Reset answers mismatch | `Answers do not match.` |
-| Reset answers wrong | `One or more answers are incorrect.` |
+| Reset answer bad format | `Answer must be 2-50 characters, letters and spaces only, with no double spaces.` |
+| Reset answer wrong | `One or more answers are incorrect.` |
 | Direct URL to Change Password | `Please answer your security questions and verify the OTP first.` |
 | Reset password mismatch | `Mismatch Password.` |
 | Weak reset password | `Password must be at least 8 characters and include a letter and a number.` |
