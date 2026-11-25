@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{{ prospect }}{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='js/security.js') }}" defer></script>
+  {% block head %}{% endblock %}
+  {% if s.user_id and s.user_role != 'admin' %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app_ui.css') }}">
+  {% endif %}
+</head>
+<body class="{% block body_class %}{% endblock %}" data-idle-seconds="{{ seed.idle_minutes * 60 }}" data-authenticated="{{ 1 if s.user_id else 0 }}">
+<div class="site">
+
+  <div class="prospect-name">{{ prospect }}</div>
+
+  <header class="site-header">
+    <nav class="header-links">
+      {% if s.user_id and s.user_role != 'admin' %}
+        <a class="nav-item nav-home{% if request.endpoint == 'home_page' %} active{% endif %}"
+           href="{{ url_for('home_page') }}"{% if request.endpoint == 'home_page' %} aria-current="page"{% endif %}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m3 11 9-7 9 7"></path><path d="M5 10v10h14V10"></path><path d="M9 20v-6h6v6"></path>
+          </svg>
+          <span>Home</span>
+        </a>
+        <a class="nav-item nav-dashboard{% if request.endpoint == 'dashboard' %} active{% endif %}"
+           href="{{ url_for('dashboard') }}"{% if request.endpoint == 'dashboard' %} aria-current="page"{% endif %}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="8" height="8" rx="2"></rect><rect x="13" y="3" width="8" height="5" rx="2"></rect>
+            <rect x="13" y="10" width="8" height="11" rx="2"></rect><rect x="3" y="13" width="8" height="8" rx="2"></rect>
+          </svg>
+          <span>Dashboard</span>
+        </a>
+        <a class="nav-item nav-history{% if request.endpoint == 'history_page' %} active{% endif %}"
+           href="{{ url_for('history_page') }}"{% if request.endpoint == 'history_page' %} aria-current="page"{% endif %}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l3.2 2"></path>
+          </svg>
+          <span>History</span>
+        </a>
+        <a class="nav-item nav-notifications{% if request.endpoint == 'notifications_page' %} active{% endif %}"
+           href="{{ url_for('notifications_page') }}"{% if request.endpoint == 'notifications_page' %} aria-current="page"{% endif %}
+           aria-label="Notifications">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path>
+          </svg>
+          <span>Notifications</span>
+          {% if notification_unread %}<span class="notification-count">{{ notification_unread }}</span>{% endif %}
+        </a>
+        <a class="nav-item nav-logout" href="{{ url_for('logout') }}" data-confirm="Are you sure you want to log out of EVENTRA?">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 17l5-5-5-5"></path><path d="M15 12H3"></path><path d="M21 3v18"></path>
+          </svg>
+          <span>Logout</span>
+        </a>
+      {% else %}
+        <a href="{{ url_for('index') }}">Home</a>
+        {% if s.user_id %}
+          <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+          <a href="{{ url_for('logout') }}">Log-out</a>
+        {% else %}
+          {% if request.endpoint != 'register' %}
+            <a id="headerRegisterLink" href="{{ url_for('register') }}">Register</a>
+          {% endif %}
+          {% if request.endpoint != 'index' %}
+            <a href="{{ url_for('index') }}">Log-in</a>
+          {% endif %}
+        {% endif %}
+      {% endif %}
+    </nav>
+  </header>
+
+  <main class="site-main">
+    {% if flashes %}
+      <div class="flash-stack">
+        {% for f in flashes %}
+          <div class="flash flash-{{ f.category }}" role="status">{{ f.message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    &copy; 2026 Shanah Joy C. Atienza. All rights reserved.
+  </footer>
+</div>
+</body>
+</html>

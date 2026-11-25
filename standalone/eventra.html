@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eventra - Secure Access</title>
+  <link rel="stylesheet" href="eventra.css">
+</head>
+<body class="lux-page">
+
+<!-- View switcher (no JavaScript needed) -->
+<input type="radio" name="auth-view" id="tab-login" class="view-radio" checked>
+<input type="radio" name="auth-view" id="tab-register" class="view-radio">
+
+<!-- ===================== CINEMATIC BACKGROUND ===================== -->
+<div class="lux-stage" aria-hidden="true">
+  <div class="lux-aurora lux-aurora--cyan"></div>
+  <div class="lux-aurora lux-aurora--violet"></div>
+  <div class="lux-aurora lux-aurora--gold"></div>
+  <div class="lux-grid"></div>
+
+  <span class="lux-trail lux-trail--1"></span>
+  <span class="lux-trail lux-trail--2"></span>
+  <span class="lux-trail lux-trail--3"></span>
+  <span class="lux-trail lux-trail--4"></span>
+
+  <span class="lux-sphere lux-sphere--a"></span>
+  <span class="lux-sphere lux-sphere--b"></span>
+  <span class="lux-sphere lux-sphere--c"></span>
+
+  <canvas class="lux-particles"></canvas>
+  <div class="lux-veil"></div>
+</div>
+<div class="lux-cursor" aria-hidden="true"></div>
+
+<div class="site">
+
+  <!-- ===================== FLOATING NAV ===================== -->
+  <header class="site-header">
+    <nav class="header-links">
+      <label for="tab-login">Log-in</label>
+      <label for="tab-register">Register</label>
+    </nav>
+  </header>
+
+  <main class="site-main">
+
+    <!-- ===================== LOGIN VIEW ===================== -->
+    <div class="lux-tilt view" id="view-login">
+      <section class="lux-auth">
+
+        <!-- Shared brand panel -->
+        <aside class="lux-brand">
+          <div class="lux-logo lux-reveal d1">
+            <div class="lux-logo-mark"><span class="lux-logo-spark">E</span></div>
+            <div class="lux-logo-type">
+              <strong>EVENTRA</strong>
+              <small>Event Management System</small>
+            </div>
+          </div>
+
+          <h2 class="lux-reveal d2">Where every<br><em>moment matters.</em></h2>
+
+          <p class="lux-tagline lux-reveal d3">
+            Creating Moments.<br><span>Managing Experiences.</span>
+          </p>
+
+          <ul class="lux-feature-list lux-reveal d4">
+            <li><span class="lux-feature-dot"></span>Verified, encrypted attendee access</li>
+            <li><span class="lux-feature-dot"></span>Real-time security monitoring</li>
+            <li><span class="lux-feature-dot"></span>Seamless event management</li>
+          </ul>
+
+          <div class="lux-equalizer lux-reveal d5" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
+
+          <p class="lux-brand-foot lux-reveal d6">Premium Event Technology &middot; 2026</p>
+        </aside>
+
+        <!-- Login form -->
+        <div class="lux-panel lux-panel--center">
+          <header class="lux-form-head">
+            <p class="lux-eyebrow lux-reveal d1">Secure Access</p>
+            <h1 class="lux-title lux-reveal d2">LOGIN</h1>
+            <p class="lux-subtitle lux-reveal d3">Sign in to access your Eventra management console.</p>
+          </header>
+
+          <form id="loginForm" class="lux-form lux-reveal d4" action="/login" method="POST" novalidate>
+            <input type="hidden" name="csrf_token" value="">
+
+            <div class="lux-field">
+              <label for="login_username">Username</label>
+              <div class="lux-input-wrap">
+                <span class="lux-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                       stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="8" r="4"></circle>
+                    <path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"></path>
+                  </svg>
+                </span>
+                <input id="login_username" name="username" type="text"
+                       placeholder="Your username" autocomplete="username">
+              </div>
+              <span class="field-error" id="err-login-username"></span>
+            </div>
+
+            <div class="lux-field">
+              <label for="login_password">Password</label>
+              <div class="lux-input-wrap password-wrap">
+                <span class="lux-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                       stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="4" y="10" width="16" height="11" rx="2"></rect>
+                    <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+                  </svg>
+                </span>
+                <input id="login_password" name="password" type="password"
+                       placeholder="Your password" autocomplete="current-password">
+                <button type="button" id="showPassword" class="lux-toggle" aria-label="Show password">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                       stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z"></path>
+                    <circle cx="12" cy="12" r="2.6"></circle>
+                  </svg>
+                  <span class="lux-toggle-label">SHOW</span>
+                </button>
+              </div>
+              <span class="field-error" id="err-login-password"></span>
+            </div>
+
+            <div class="lux-row">
+              <label class="lux-check">
+                <input type="checkbox" name="remember" value="1">
+                <span>Remember me</span>
+              </label>
+              <p class="forgot-link">
+                <a class="lux-link" href="/forgot-password">Forgot Password?</a>
+              </p>
+            </div>
+
+            <div class="lux-field">
+              <div class="captcha-row">
+                <img class="captcha-image" src="/captcha/login.png" alt="CAPTCHA">
+                <button type="button" class="small-button captcha-refresh">Refresh</button>
+              </div>
+              <label for="captcha_text_login">Enter the code</label>
+              <div class="lux-input-wrap">
+                <input id="captcha_text_login" name="captcha_text" type="text" placeholder="Type the characters">
+              </div>
+            </div>
+
+            <button type="submit" id="loginSubmit" class="lux-btn lux-reveal d6">Sign In</button>
+          </form>
+
+          <footer class="lux-form-foot lux-reveal d7">
+            <p class="lux-divider">OR</p>
+            <p class="lux-switch">
+              Don't have an account?
+              <label class="lux-link" for="tab-register" style="cursor:pointer">Create Account</label>
+            </p>
+          </footer>
+        </div>
+
+      </section>
+    </div>
+
+    <!-- ===================== REGISTER VIEW ===================== -->
+    <div class="lux-tilt view" id="view-register">
+      <section class="lux-auth lux-auth--wide">
+
+        <!-- Shared brand panel -->
+        <aside class="lux-brand">
+          <div class="lux-logo lux-reveal d1">
+            <div class="lux-logo-mark"><span class="lux-logo-spark">E</span></div>
+            <div class="lux-logo-type">
+              <strong>EVENTRA</strong>
+              <small>Event Management System</small>
+            </div>
+          </div>
+
+          <h2 class="lux-reveal d2">Your next<br><em>great event starts here.</em></h2>
+
+          <p class="lux-tagline lux-reveal d3">
+            Creating Moments.<br><span>Managing Experiences.</span>
+          </p>
+
+          <ul class="lux-feature-list lux-reveal d4">
+            <li><span class="lux-feature-dot"></span>Secure, verified registration</li>
+            <li><span class="lux-feature-dot"></span>Your data stays protected</li>
+            <li><span class="lux-feature-dot"></span>Instant access after verification</li>
+          </ul>
+
+          <div class="lux-equalizer lux-reveal d5" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
+
+          <p class="lux-brand-foot lux-reveal d6">Premium Event Technology &middot; 2026</p>
+        </aside>
+
+        <!-- Registration form -->
+        <div class="lux-panel">
+          <header class="lux-form-head">
+            <p class="lux-eyebrow lux-reveal d1">Join the Experience</p>
+            <h1 class="lux-title lux-reveal d2">CREATE ACCOUNT</h1>
+            <p class="lux-subtitle lux-reveal d3">
+              Tell us a little about yourself. Fields marked <span class="req">*</span> are required.
+            </p>
+          </header>
+
+          <form id="registerForm" class="lux-form lux-reveal d4" action="/register" method="POST" novalidate>
+            <input type="hidden" name="csrf_token" value="">
+
+            <div class="lux-honeypot" aria-hidden="true">
+              <label for="website">Website</label>
+              <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+            </div>
+
+            <!-- 01 Identity -->
+            <section aria-labelledby="lux-id-heading">
+              <h3 class="lux-section-label" id="lux-id-heading"><span>01</span> Identity</h3>
+              <div class="lux-field-grid">
+                <div class="field">
+                  <label for="id_number">ID Number<span class="req">*</span></label>
+                  <input id="id_number" name="id_number" type="text" placeholder="xxxx-xxxx">
+                  <span class="field-error" id="err-id_number"></span>
+                </div>
+                <div class="field">
+                  <label for="birthdate">Birthdate<span class="req">*</span></label>
+                  <input id="birthdate" name="birthdate" type="date">
+                  <span class="field-error" id="err-birthdate"></span>
+                </div>
+                <div class="field">
+                  <label for="age">Age</label>
+                  <input id="age" name="age" type="number" readonly>
+                  <span class="field-error" id="err-age"></span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="first_name">First Name<span class="req">*</span></label>
+                <input id="first_name" name="first_name" type="text">
+                <span class="field-error" id="err-first_name"></span>
+              </div>
+              <div class="lux-field-grid">
+                <div class="field">
+                  <label for="middle_name">Middle Name</label>
+                  <input id="middle_name" name="middle_name" type="text">
+                  <span class="field-error" id="err-middle_name"></span>
+                </div>
+                <div class="field">
+                  <label for="last_name">Family Name<span class="req">*</span></label>
+                  <input id="last_name" name="last_name" type="text">
+                  <span class="field-error" id="err-last_name"></span>
+                </div>
+              </div>
+              <div class="lux-field-grid">
+                <div class="field">
+                  <label for="name_extension">Name Extension</label>
+                  <select id="name_extension" name="name_extension">
+                    <option value="">-- Select --</option>
+                    <option value="Jr.">Jr.</option>
+                    <option value="Sr.">Sr.</option>
+                    <option value="II">II</option>
+                    <option value="III">III</option>
+                    <option value="IV">IV</option>
+                    <option value="Other">Other</option>
+                  </select>
+                  <span class="field-error" id="err-name_extension"></span>
+                </div>
+                <div class="field">
+                  <label for="extension_other">Extension (Other)</label>
+                  <input id="extension_other" name="extension_other" type="text" placeholder="I, II, III, IV, IX, X">
+                  <span class="field-error" id="err-extension_other"></span>
+                </div>
+              </div>
+            </section>
+
+            <!-- 02 Address -->
+            <section aria-labelledby="lux-address-heading">
+              <h3 class="lux-section-label" id="lux-address-heading"><span>02</span> Address</h3>
+              <div class="lux-field-grid">
+                <div class="field">
+                  <label for="purok">Purok / Street<span class="req">*</span></label>
+                  <input id="purok" name="purok" type="text" placeholder="Street or purok">
+                  <span class="field-error" id="err-purok"></span>
+                </div>
+                <div class="field">
+                  <label for="barangay">Barangay<span class="req">*</span></label>
+                  <input id="barangay" name="barangay" type="text">
+                  <span class="field-error" id="err-barangay"></span>
+                </div>
+              </div>
+              <div class="lux-field-grid">
+                <div class="field">
+                  <label for="city">Municipality / City<span class="req">*</span></label>
+                  <input id="city" name="city" type="text">
+                  <span class="field-error" id="err-city"></span>
+                </div>
+                <div class="field">
+                  <label for="province">Province<span class="req">*</span></label>
+                  <input id="province" name="province" type="text">
+                  <span class="field-error" id="err-province"></span>
+                </div>
+              </div>
+              <div class="lux-field-grid">
+                <div class="field">
+                  <label for="country">Country<span class="req">*</span></label>
+                  <input id="country" name="country" type="text">
+                  <span class="field-error" id="err-country"></span>
+                </div>
+                <div class="field">
+                  <label for="zip">ZIP Code<span class="req">*</span></label>
+                  <input id="zip" name="zip" type="text" placeholder="4 digits">
+                  <span class="field-error" id="err-zip"></span>
+                </div>
+              </div>
+            </section>
+
+            <!-- 03 Account -->
+            <section aria-labelledby="lux-account-heading">
+              <h3 class="lux-section-label" id="lux-account-heading"><span>03</span> Account</h3>
+              <div class="field">
+                <label for="email">Email<span class="req">*</span></label>
+                <input id="email" name="email" type="email" placeholder="name@example.com">
+                <span class="field-error" id="err-email"></span>
+              </div>
+              <div class="field">
+                <label for="username">Username<span class="req">*</span></label>
+                <input id="username" name="username" type="text" placeholder="8-16 letters and digits">
+                <span class="field-hint" id="usernameStatus" aria-live="polite"></span>
+                <span class="field-error" id="err-username"></span>
+              </div>
+
+              <div class="lux-field">
+                <label for="password">Password<span class="req">*</span></label>
+                <div class="lux-input-wrap password-wrap">
+                  <span class="lux-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                         stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="4" y="10" width="16" height="11" rx="2"></rect>
+                      <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+                    </svg>
+                  </span>
+                  <input id="password" name="password" type="password" autocomplete="new-password"
+                         placeholder="At least 8 characters, letter and number">
+                  <button type="button" id="showPassword" class="lux-toggle" aria-label="Show password">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z"></path>
+                      <circle cx="12" cy="12" r="2.6"></circle>
+                    </svg>
+                    <span class="lux-toggle-label">SHOW</span>
+                  </button>
+                </div>
+                <span class="field-error" id="err-password"></span>
+              </div>
+
+              <div class="strength-wrap">
+                <span class="strength-label">Strength:</span>
+                <span id="strengthLabel" class="strength-label">-</span>
+                <div class="strength-bar"><div id="strengthFill" class="strength-fill"></div></div>
+              </div>
+
+              <div class="field">
+                <label for="confirm_password">Re-enter Password<span class="req">*</span></label>
+                <input id="confirm_password" name="confirm_password" type="password" placeholder="Confirm your password">
+                <span class="field-error" id="err-confirm_password"></span>
+              </div>
+            </section>
+
+            <!-- 04 Security Questions -->
+            <section aria-labelledby="lux-security-heading">
+              <h3 class="lux-section-label" id="lux-security-heading"><span>04</span> Security Questions</h3>
+              <div class="field">
+                <label for="security_q1">Security Question 1<span class="req">*</span></label>
+                <select id="security_q1" name="security_q1">
+                  <option value="">-- Choose a question --</option>
+                  <option value="Q1">What is your mother's maiden name?</option>
+                  <option value="Q2">What was your first pet's name?</option>
+                  <option value="Q3">What city were you born in?</option>
+                  <option value="Q4">What is your favorite book?</option>
+                  <option value="Q5">What was your childhood nickname?</option>
+                  <option value="Q6">What is your favorite food?</option>
+                </select>
+                <span class="field-error" id="err-security_q1"></span>
+              </div>
+              <div class="field">
+                <label for="security_a1">Your Answer<span class="req">*</span></label>
+                <input id="security_a1" name="security_a1" type="text" autocomplete="off" placeholder="Letters and spaces only">
+                <span class="field-error" id="err-security_a1"></span>
+              </div>
+              <div class="field">
+                <label for="security_q2">Security Question 2<span class="req">*</span></label>
+                <select id="security_q2" name="security_q2">
+                  <option value="">-- Choose a question --</option>
+                  <option value="Q1">What is your mother's maiden name?</option>
+                  <option value="Q2">What was your first pet's name?</option>
+                  <option value="Q3">What city were you born in?</option>
+                  <option value="Q4">What is your favorite book?</option>
+                  <option value="Q5">What was your childhood nickname?</option>
+                  <option value="Q6">What is your favorite food?</option>
+                </select>
+                <span class="field-error" id="err-security_q2"></span>
+              </div>
+              <div class="field">
+                <label for="security_a2">Your Answer<span class="req">*</span></label>
+                <input id="security_a2" name="security_a2" type="text" autocomplete="off" placeholder="Letters and spaces only">
+                <span class="field-error" id="err-security_a2"></span>
+              </div>
+              <div class="field">
+                <label for="security_q3">Security Question 3<span class="req">*</span></label>
+                <select id="security_q3" name="security_q3">
+                  <option value="">-- Choose a question --</option>
+                  <option value="Q1">What is your mother's maiden name?</option>
+                  <option value="Q2">What was your first pet's name?</option>
+                  <option value="Q3">What city were you born in?</option>
+                  <option value="Q4">What is your favorite book?</option>
+                  <option value="Q5">What was your childhood nickname?</option>
+                  <option value="Q6">What is your favorite food?</option>
+                </select>
+                <span class="field-error" id="err-security_q3"></span>
+              </div>
+              <div class="field">
+                <label for="security_a3">Your Answer<span class="req">*</span></label>
+                <input id="security_a3" name="security_a3" type="text" autocomplete="off" placeholder="Letters and spaces only">
+                <span class="field-error" id="err-security_a3"></span>
+              </div>
+            </section>
+
+            <!-- 05 Eventra Details -->
+            <section aria-labelledby="lux-event-heading">
+              <h3 class="lux-section-label" id="lux-event-heading"><span>05</span> Eventra Details</h3>
+              <div class="field">
+                <label for="ticket_type">Ticket Type<span class="req">*</span></label>
+                <select id="ticket_type" name="ticket_type">
+                  <option value="">-- Select --</option>
+                  <option value="VIP">VIP</option>
+                  <option value="Regular">Regular</option>
+                  <option value="Student">Student</option>
+                </select>
+                <span class="field-error" id="err-ticket_type"></span>
+              </div>
+              <div class="lux-field-grid">
+                <div class="field">
+                  <label for="event_date">Event Date<span class="req">*</span></label>
+                  <input id="event_date" name="event_date" type="date">
+                  <span class="field-error" id="err-event_date"></span>
+                </div>
+                <div class="field">
+                  <label for="ticket_reference">Ticket Reference<span class="req">*</span></label>
+                  <input id="ticket_reference" name="ticket_reference" type="text" placeholder="xxxx-xxxx">
+                  <span class="field-error" id="err-ticket_reference"></span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="special_requests">Special Requests</label>
+                <input id="special_requests" name="special_requests" type="text" placeholder="Optional notes">
+                <span class="field-error" id="err-special_requests"></span>
+              </div>
+            </section>
+
+            <!-- 06 Privacy -->
+            <section aria-labelledby="lux-privacy-heading">
+              <h3 class="lux-section-label" id="lux-privacy-heading"><span>06</span> Privacy</h3>
+              <label class="lux-privacy lux-check">
+                <input type="checkbox" name="privacy_consent" value="1">
+                <span>
+                  I have read the <a href="/privacy" target="_blank" rel="noopener">Privacy Notice</a>
+                  and agree to the collection and processing of my personal data in accordance with the
+                  Data Privacy Act of 2012 (RA 10173).
+                </span>
+              </label>
+              <span class="field-error" id="err-privacy_consent"></span>
+            </section>
+
+            <!-- CAPTCHA -->
+            <div class="lux-field">
+              <div class="captcha-row">
+                <img class="captcha-image" src="/captcha/register.png" alt="CAPTCHA">
+                <button type="button" class="small-button captcha-refresh">Refresh</button>
+              </div>
+              <label for="captcha_text_register">Enter the code</label>
+              <div class="lux-input-wrap">
+                <input id="captcha_text_register" name="captcha_text" type="text" placeholder="Type the characters">
+              </div>
+            </div>
+
+            <button type="submit" id="registerSubmit" class="lux-btn">Create Account</button>
+          </form>
+
+          <footer class="lux-form-foot">
+            <p class="lux-divider">OR</p>
+            <p class="lux-switch">
+              Already have an account?
+              <label class="lux-link" for="tab-login" style="cursor:pointer">Sign In</label>
+            </p>
+          </footer>
+        </div>
+
+      </section>
+    </div>
+
+  </main>
+
+  <footer class="site-footer">
+    &copy; 2026 Shanah Joy C. Atienza. All rights reserved.
+  </footer>
+</div>
+</body>
+</html>

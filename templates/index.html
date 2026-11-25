@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import captcha with context %}
+
+{% block title %}{{ system_name }} - Secure Access{% endblock %}
+{% block body_class %}lux-page{% endblock %}
+{% block head %}{% include '_luxury_head.html' %}{% endblock %}
+
+{% set brand_kicker = 'Where every' %}
+{% set brand_accent = 'moment matters.' %}
+{% set brand_tagline = ['Creating Moments.', 'Managing Experiences.'] %}
+{% set brand_features = [
+  'Verified, encrypted attendee access',
+  'Real-time security monitoring',
+  'Seamless event management'
+] %}
+
+{% block content %}
+{% include '_luxury_background.html' %}
+
+<div class="lux-tilt">
+  <section class="lux-auth">
+
+    {% include '_luxury_brand.html' %}
+
+    <div class="lux-panel lux-panel--center">
+      {% if lockout and lockout.remaining > 0 %}
+      <div class="lockout-banner" id="lockoutBanner" data-remaining="{{ lockout.remaining }}">
+        Account temporarily locked. Try again in
+        <span id="lockoutSeconds">{{ lockout.remaining }}</span> seconds.
+      </div>
+      {% endif %}
+
+      <header class="lux-form-head">
+        <p class="lux-eyebrow lux-reveal d1">Secure Access</p>
+        <h1 class="lux-title lux-reveal d2">LOGIN</h1>
+        <p class="lux-subtitle lux-reveal d3">
+          {{ system_description }}
+        </p>
+      </header>
+
+      <form id="loginForm" class="lux-form lux-reveal d4"
+            action="{{ url_for('login') }}" method="POST" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <div class="lux-field">
+          <label for="login_username">Username</label>
+          <div class="lux-input-wrap">
+            <span class="lux-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="8" r="4"></circle>
+                <path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"></path>
+              </svg>
+            </span>
+            <input id="login_username" name="username" type="text"
+                   placeholder="Your username" autocomplete="username">
+          </div>
+          <span class="field-error" id="err-login-username"></span>
+        </div>
+
+        <div class="lux-field">
+          <label for="login_password">Password</label>
+          <div class="lux-input-wrap password-wrap">
+            <span class="lux-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="10" width="16" height="11" rx="2"></rect>
+                <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+              </svg>
+            </span>
+            <input id="login_password" name="password" type="password"
+                   placeholder="Your password" autocomplete="current-password">
+            <button type="button" id="showPassword" class="lux-toggle" aria-label="Show password">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z"></path>
+                <circle cx="12" cy="12" r="2.6"></circle>
+              </svg>
+              <span class="lux-toggle-label">SHOW</span>
+            </button>
+          </div>
+          <span class="field-error" id="err-login-password"></span>
+        </div>
+
+        <div class="lux-row">
+          <label class="lux-check">
+            <input type="checkbox" name="remember" value="1">
+            <span>Remember me</span>
+          </label>
+          {% if s.get('login_failed', 0) >= seed.forgot_after %}
+          <p class="forgot-link">
+            <a class="lux-link" href="{{ url_for('forgot_password_page') }}">Forgot Password?</a>
+          </p>
+          {% endif %}
+        </div>
+
+        {{ captcha('login') }}
+
+        <button type="submit" id="loginSubmit" class="lux-btn lux-reveal d6">Sign In</button>
+      </form>
+
+      <footer class="lux-form-foot lux-reveal d7">
+        <p class="lux-divider">OR</p>
+        <p class="lux-switch">
+          Don't have an account?
+          <a class="lux-link" id="registerLink" href="{{ url_for('register') }}">Create Account</a>
+        </p>
+      </footer>
+    </div>
+
+  </section>
+</div>
+{% endblock %}

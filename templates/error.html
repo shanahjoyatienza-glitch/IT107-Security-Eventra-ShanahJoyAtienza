@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}{{ code }} - {{ prospect }}{% endblock %}
+{% block content %}
+<section class="content-card narrow">
+  <h1>{{ code }}</h1>
+  <p>{{ message }}</p>
+  <p class="form-foot"><a href="{{ url_for('index') }}">Return home</a></p>
+</section>
+{% endblock %}

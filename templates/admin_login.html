@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}Administrator Access - {{ system_name }}{% endblock %}
+{% block body_class %}admin-login-page{% endblock %}
+{% block head %}{% include '_luxury_head.html' %}{% endblock %}
+
+{% block content %}
+{% include '_luxury_background.html' %}
+
+<div class="admin-auth-wrap">
+  <section class="admin-auth-card">
+    <header class="admin-auth-head">
+      <p class="lux-eyebrow">Restricted access</p>
+      <h1>Administrator Access</h1>
+      <p>{{ system_subtitle }} — {{ system_description }}</p>
+    </header>
+
+    <form action="{{ url_for('admin_login') }}" method="POST" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+      <div class="lux-field">
+        <label for="username">Administrator Username</label>
+        <div class="lux-input-wrap">
+          <span class="lux-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="8" r="4"></circle>
+              <path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"></path>
+            </svg>
+          </span>
+          <input id="username" name="username" type="text"
+                 placeholder="Administrator username" autocomplete="username">
+        </div>
+        <span class="field-error" id="err-username"></span>
+      </div>
+
+      <div class="lux-field">
+        <label for="password">Password</label>
+        <div class="lux-input-wrap password-wrap">
+          <span class="lux-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="10" width="16" height="11" rx="2"></rect>
+              <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+            </svg>
+          </span>
+          <input id="password" name="password" type="password"
+                 placeholder="Administrator password" autocomplete="current-password">
+          <button type="button" id="showPassword" class="lux-toggle" aria-label="Show password">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z"></path>
+              <circle cx="12" cy="12" r="2.6"></circle>
+            </svg>
+            <span class="lux-toggle-label">SHOW</span>
+          </button>
+        </div>
+        <span class="field-error" id="err-password"></span>
+      </div>
+
+      <button type="submit" class="lux-btn">Sign In as Administrator</button>
+    </form>
+
+    <footer class="admin-auth-foot">
+      <a href="{{ url_for('index') }}">← Back to member login</a>
+      <span>Protected by CSRF, progressive lockout, and one-time verification code. Administrator accounts are created in the database, never through registration.</span>
+    </footer>
+  </section>
+</div>
+{% endblock %}

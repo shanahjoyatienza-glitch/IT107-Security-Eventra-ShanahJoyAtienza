@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Notifications - {{ system_name }}{% endblock %}
+{% block body_class %}user-app notifications-page{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/premium.css') }}">
+<script src="{{ url_for('static', filename='js/premium.js') }}" defer></script>
+{% endblock %}
+{% block content %}
+
+<section class="content-card notifications-card">
+  <header class="ud-section-head">
+    <div>
+      <span class="ud-section-kicker">Notification Center</span>
+      <h1>Your notifications</h1>
+      <p>Saved to your account. They remain here after you log out and log back in.</p>
+    </div>
+    <form method="POST" action="{{ url_for('notifications_read_all') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button type="submit" class="secondary-button">Mark all as read</button>
+    </form>
+  </header>
+
+  {% if notifications %}
+  <ul class="notification-center-list">
+    {% for n in notifications %}
+    <li class="notification-center-item type-{{ n.type }}{% if not n.is_read %} unread{% endif %}">
+      <div class="notification-center-head">
+        <strong>{{ n.title }}</strong>
+        <span>{{ n.created_at }}</span>
+      </div>
+      <p>{{ n.message }}</p>
+      {% if n.venue_name or n.reservation_date %}
+      <p class="notification-meta">
+        {{ n.venue_name or 'Venue' }}{% if n.reservation_date %} · {{ n.reservation_date }}{% endif %}
+      </p>
+      {% endif %}
+      {% if n.details %}<small>{{ n.details }}</small>{% endif %}
+      <div class="notification-actions">
+        {% if n.reservation_id %}
+        <a href="{{ url_for('history_page') }}#reservation-{{ n.reservation_id }}" class="secondary-button">View reservation #{{ n.reservation_id }}</a>
+        {% endif %}
+        {% if not n.is_read %}
+        <form method="POST" action="{{ url_for('notification_read', notification_id=n.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="next" value="{{ request.full_path }}">
+          <button type="submit" class="small-button">Mark as read</button>
+        </form>
+        {% else %}
+        <span class="notification-read-state">Read</span>
+        {% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="ud-empty">No notifications yet.</p>
+  {% endif %}
+
+  <p class="notifications-foot"><a href="{{ url_for('dashboard') }}">← Back to dashboard</a></p>
+</section>
+{% endblock %}

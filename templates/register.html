@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import text_field, select_field, captcha with context %}
+
+{% block title %}{{ prospect }} - Create Account{% endblock %}
+{% block body_class %}lux-page{% endblock %}
+{% block head %}{% include '_luxury_head.html' %}{% endblock %}
+
+{% set brand_kicker = 'Your next' %}
+{% set brand_accent = 'great event starts here.' %}
+{% set brand_tagline = ['Creating Moments.', 'Managing Experiences.'] %}
+{% set brand_features = [
+  'Secure, verified registration',
+  'Your data stays protected',
+  'Instant access after verification'
+] %}
+
+{% block content %}
+{% include '_luxury_background.html' %}
+
+<div class="lux-tilt">
+  <section class="lux-auth lux-auth--wide">
+    {% include '_luxury_brand.html' %}
+
+    <div class="lux-panel">
+      <header class="lux-form-head">
+        <p class="lux-eyebrow lux-reveal d1">Join the Experience</p>
+        <h1 class="lux-title lux-reveal d2">CREATE ACCOUNT</h1>
+        <p class="lux-subtitle lux-reveal d3">
+          Tell us a little about yourself. Fields marked <span class="req">*</span> are required.
+        </p>
+      </header>
+
+      <form id="registerForm" class="lux-form lux-reveal d4"
+            action="{{ url_for('register') }}" method="POST" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <div class="lux-honeypot" aria-hidden="true">
+          <label for="website">Website</label>
+          <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+        </div>
+
+        <section aria-labelledby="lux-id-heading">
+          <h3 class="lux-section-label" id="lux-id-heading"><span>01</span> Identity</h3>
+          <div class="lux-field-grid">
+            {{ text_field('id_number', 'ID Number', form_values.get('id_number', ''), true, 'text', 'xxxx-xxxx') }}
+            {{ text_field('birthdate', 'Birthdate', form_values.get('birthdate', ''), true, 'date') }}
+            {{ text_field('age', 'Age', form_values.get('age', ''), false, 'number', readonly=true) }}
+          </div>
+          {{ text_field('first_name', 'First Name', form_values.get('first_name', ''), true) }}
+          <div class="lux-field-grid">
+            {{ text_field('middle_name', 'Middle Name', form_values.get('middle_name', ''), false) }}
+            {{ text_field('last_name', 'Family Name', form_values.get('last_name', ''), true) }}
+          </div>
+          <div class="lux-field-grid">
+            {{ select_field('name_extension', 'Name Extension', name_extensions, form_values.get('name_extension', ''), false) }}
+            {{ text_field('extension_other', 'Extension (Other)', form_values.get('extension_other', ''), false, 'text', 'I, II, III, IV, IX, X') }}
+          </div>
+        </section>
+
+        <section aria-labelledby="lux-address-heading">
+          <h3 class="lux-section-label" id="lux-address-heading"><span>02</span> Address</h3>
+          <div class="lux-field-grid">
+            {{ text_field('purok', 'Purok / Street', form_values.get('purok', ''), true, 'text', 'Street or purok') }}
+            {{ text_field('barangay', 'Barangay', form_values.get('barangay', ''), true) }}
+          </div>
+          <div class="lux-field-grid">
+            {{ text_field('city', 'Municipality / City', form_values.get('city', ''), true) }}
+            {{ text_field('province', 'Province', form_values.get('province', ''), true) }}
+          </div>
+          <div class="lux-field-grid">
+            {{ text_field('country', 'Country', form_values.get('country', ''), true) }}
+            {{ text_field('zip', 'ZIP Code', form_values.get('zip', ''), true, 'text', '4 digits') }}
+          </div>
+        </section>
+
+        <section aria-labelledby="lux-account-heading">
+          <h3 class="lux-section-label" id="lux-account-heading"><span>03</span> Account</h3>
+          {{ text_field('email', 'Email', form_values.get('email', ''), true, 'email', 'name@example.com') }}
+          {{ text_field('username', 'Username', form_values.get('username', ''), true, 'text', '8-16 letters and digits') }}
+          <span class="field-hint" id="usernameStatus" aria-live="polite"></span>
+
+          <div class="lux-field">
+            <label for="password">Password</label>
+            <div class="lux-input-wrap password-wrap">
+              <span class="lux-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                     stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="4" y="10" width="16" height="11" rx="2"></rect>
+                  <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+                </svg>
+              </span>
+              <input id="password" name="password" type="password" autocomplete="new-password"
+                     placeholder="At least 8 characters, letter and number">
+              <button type="button" id="showPassword" class="lux-toggle" aria-label="Show password">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z"></path>
+                  <circle cx="12" cy="12" r="2.6"></circle>
+                </svg>
+                <span class="lux-toggle-label">SHOW</span>
+              </button>
+            </div>
+            <span class="field-error" id="err-password">{{ form_errors.get('password', '') }}</span>
+          </div>
+
+          <div class="strength-wrap">
+            <span class="strength-label">Strength:</span>
+            <span id="strengthLabel" class="strength-label">-</span>
+            <div class="strength-bar"><div id="strengthFill" class="strength-fill"></div></div>
+          </div>
+
+          {{ text_field('confirm_password', 'Re-enter Password', '', true, 'password', 'Confirm your password') }}
+        </section>
+
+        <section aria-labelledby="lux-security-heading">
+          <h3 class="lux-section-label" id="lux-security-heading"><span>04</span> Security Questions</h3>
+          {% for i in (1, 2, 3) %}
+            <div class="field">
+              <label for="security_q{{ i }}">Security Question {{ i }}<span class="req">*</span></label>
+              <select id="security_q{{ i }}" name="security_q{{ i }}">
+                <option value="">-- Choose a question --</option>
+                {% for key, question in questions.items() %}
+                  <option value="{{ key }}"{% if form_values.get('security_q' ~ i) == key %} selected{% endif %}>{{ question }}</option>
+                {% endfor %}
+              </select>
+              <span class="field-error" id="err-security_q{{ i }}">{{ form_errors.get('security_q' ~ i, '') }}</span>
+            </div>
+            <div class="field">
+              <label for="security_a{{ i }}">Your Answer<span class="req">*</span></label>
+              <input id="security_a{{ i }}" name="security_a{{ i }}" type="text" autocomplete="off"
+                     placeholder="Letters and spaces only">
+              <span class="field-error" id="err-security_a{{ i }}">{{ form_errors.get('security_a' ~ i, '') }}</span>
+            </div>
+          {% endfor %}
+        </section>
+
+        <section aria-labelledby="lux-event-heading">
+          <h3 class="lux-section-label" id="lux-event-heading"><span>05</span> Eventra Details</h3>
+          {{ select_field('ticket_type', 'Ticket Type', ticket_types, form_values.get('ticket_type', ''), true) }}
+          <div class="lux-field-grid">
+            {{ text_field('event_date', 'Event Date', form_values.get('event_date', ''), true, 'date') }}
+            {{ text_field('ticket_reference', 'Ticket Reference', form_values.get('ticket_reference', ''), true, 'text', 'xxxx-xxxx') }}
+          </div>
+          {{ text_field('special_requests', 'Special Requests', form_values.get('special_requests', ''), false, 'text', 'Optional notes') }}
+        </section>
+
+        <section aria-labelledby="lux-privacy-heading">
+          <h3 class="lux-section-label" id="lux-privacy-heading"><span>06</span> Privacy</h3>
+          <label class="lux-privacy lux-check">
+            <input type="checkbox" name="privacy_consent" value="1">
+            <span>
+              I have read the <a href="{{ url_for('privacy') }}" target="_blank" rel="noopener">Privacy Notice</a>
+              and agree to the collection and processing of my personal data in accordance with the
+              Data Privacy Act of 2012 (RA 10173).
+            </span>
+          </label>
+          <span class="field-error" id="err-privacy_consent">{{ form_errors.get('privacy_consent', '') }}</span>
+        </section>
+
+        {{ captcha('register') }}
+
+        <button type="submit" id="registerSubmit" class="lux-btn">Create Account</button>
+      </form>
+
+      <footer class="lux-form-foot">
+        <p class="lux-divider">OR</p>
+        <p class="lux-switch">
+          Already have an account?
+          <a class="lux-link" href="{{ url_for('index') }}">Sign In</a>
+        </p>
+      </footer>
+    </div>
+  </section>
+</div>
+{% endblock %}

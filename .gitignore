@@ -1,0 +1,19 @@
+# Secrets and local configuration (never commit)
+eventra_config.py
+config.py
+.env
+*.db
+*.sqlite
+*.sqlite3
+
+# Runtime logs and caches
+*.log
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Dependencies and editors
+vendor/
+node_modules/
+.idea/
+.vscode/

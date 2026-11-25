@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Privacy Notice - {{ prospect }}{% endblock %}
+{% block content %}
+<section class="content-card">
+  <h1>Privacy Notice</h1>
+  <p class="notice-version">Version {{ privacy_version }} &middot; Effective 2026</p>
+
+  <h2>What we collect</h2>
+  <p>We collect your ID Number, full name (including middle name and extension), birthdate and computed age,
+     your complete address, email address, username, password hash, three security answers, and the {{ system_name }}
+     details you provide: ticket type, event date, ticket reference, and optional special requests.</p>
+
+  <h2>Why we collect it</h2>
+  <p>Identity and address data verify that you are eligible to register and hold a ticket. The email address
+     delivers one-time codes and security alerts. The username and password authenticate you. Security answers
+     provide a second recovery factor. Ticket details let us issue and manage your booking. Each field is needed
+     for the service; we do not collect unrelated data.</p>
+
+  <h2>How we protect it</h2>
+  <p>Passwords, security answers and one-time codes are stored only as salted hashes. The ticket reference is
+     encrypted with AES-256 and is shown only to its owner. Every form carries a CSRF token, bot protection is
+     verified on the server, failed log-in attempts trigger progressive lockout and IP blocking, and all security
+     events are written to an append-only activity log reviewed by an administrator.</p>
+
+  <h2>How long we keep it</h2>
+  <p>Account and booking records are kept while your account is active and for the period needed to complete
+     the event and meet legal record-keeping requirements. Activity logs are retained for monitoring and
+     investigation. Records are removed when they are no longer needed.</p>
+
+  <h2>Who to contact</h2>
+  <p>Questions about your personal data may be sent to {{ sender_email }}. You may request access, correction,
+     or deletion of your personal information, subject to the Data Privacy Act of 2012 (Republic Act No. 10173).</p>
+
+  <h2>Your consent</h2>
+  <p>Registration requires you to tick the consent checkbox. The date and time of your consent and the policy
+     version you accepted are stored with your account.</p>
+</section>
+{% endblock %}

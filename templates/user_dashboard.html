@@ -1,0 +1,416 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - {{ prospect }}{% endblock %}
+{% block body_class %}user-app dashboard-page{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/premium.css') }}">
+<script src="{{ url_for('static', filename='js/premium.js') }}" defer></script>
+{% endblock %}
+{% block content %}
+
+{% set venues = [
+  {
+    'value': 'siargao', 'name': 'Siargao Sunset Beach Resort',
+    'location': 'Siargao Island, Surigao del Norte', 'price': 28000,
+    'image': 'https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=900&q=80',
+    'desc': 'Beachfront ceremonies, golden-hour receptions, and island-style celebrations by the sea.',
+    'capacity': 'Up to 120 guests', 'schedule': 'Weekend slots', 'duration': '4 hours',
+    'tags': ['Wedding', 'Beach party', 'Reception']
+  },
+  {
+    'value': 'davao', 'name': 'Davao Grand Convention Center',
+    'location': 'Davao City, Davao del Sur', 'price': 45000,
+    'image': 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=900&q=80',
+    'desc': 'A sleek glass-fronted venue for corporate summits, awards nights, and large gatherings.',
+    'capacity': 'Up to 300 guests', 'schedule': 'Weekdays & weekends', 'duration': '6 hours',
+    'tags': ['Corporate', 'Summit', 'Awards']
+  },
+  {
+    'value': 'cdo', 'name': 'Limketkai Garden Events Venue',
+    'location': 'Cagayan de Oro, Misamis Oriental', 'price': 32500,
+    'image': 'https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=900&q=80',
+    'desc': 'An elegant garden setting for weddings, debuts, birthdays, and intimate receptions.',
+    'capacity': 'Up to 180 guests', 'schedule': 'Garden setup', 'duration': '5 hours',
+    'tags': ['Wedding', 'Debut', 'Birthday']
+  },
+  {
+    'value': 'gensan', 'name': 'General Santos Grand Ballroom',
+    'location': 'General Santos City, South Cotabato', 'price': 18900,
+    'image': 'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=900&q=80',
+    'desc': 'A polished ballroom for graduations, debuts, company parties, and family celebrations.',
+    'capacity': 'Up to 150 guests', 'schedule': 'Indoor venue', 'duration': '4 hours',
+    'tags': ['Graduation', 'Party', 'Debut']
+  },
+  {
+    'value': 'butuan', 'name': 'Butuan Nature Retreat Resort',
+    'location': 'Butuan City, Agusan del Norte', 'price': 22000,
+    'image': 'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=900&q=80',
+    'desc': 'A calm garden resort for team building, training retreats, and relaxed outdoor events.',
+    'capacity': 'Up to 80 guests', 'schedule': 'Retreat packages', 'duration': 'Full day',
+    'tags': ['Team building', 'Retreat', 'Training']
+  },
+  {
+    'value': 'zamboanga', 'name': 'Zamboanga Oceanfront Pavilion',
+    'location': 'Zamboanga City, Zamboanga del Sur', 'price': 26500,
+    'image': 'https://images.unsplash.com/photo-1533130061792-64b345e4f833?auto=format&fit=crop&w=900&q=80',
+    'desc': 'An open-air pavilion by the water, ideal for beach outings and cultural celebrations.',
+    'capacity': 'Up to 100 guests', 'schedule': 'Oceanfront', 'duration': '5 hours',
+    'tags': ['Outing', 'Cultural', 'Party']
+  },
+  {
+    'value': 'tagum', 'name': 'Tagum Freedom Park Events Ground',
+    'location': 'Tagum City, Davao del Norte', 'price': 16500,
+    'image': 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=900&q=80',
+    'desc': 'A lively open ground for festivals, community events, and outdoor concerts.',
+    'capacity': 'Up to 500 guests', 'schedule': 'Festival dates', 'duration': 'Full day',
+    'tags': ['Festival', 'Concert', 'Community']
+  },
+  {
+    'value': 'digos', 'name': 'Digos Mountain View Resort',
+    'location': 'Digos City, Davao del Sur', 'price': 21000,
+    'image': 'https://images.unsplash.com/photo-1505236858219-8359eb29e329?auto=format&fit=crop&w=900&q=80',
+    'desc': 'A hillside resort with cool air, garden spaces, and a scenic mountain backdrop.',
+    'capacity': 'Up to 90 guests', 'schedule': 'Retreat packages', 'duration': 'Full day',
+    'tags': ['Retreat', 'Birthday', 'Garden']
+  },
+  {
+    'value': 'valencia', 'name': 'Valencia Spring Resort',
+    'location': 'Valencia City, Bukidnon', 'price': 29500,
+    'image': 'https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=900&q=80',
+    'desc': 'A refreshing spring resort for weddings, family reunions, and weekend celebrations.',
+    'capacity': 'Up to 160 guests', 'schedule': 'Weekend slots', 'duration': '5 hours',
+    'tags': ['Wedding', 'Reunion', 'Spring']
+  },
+  {
+    'value': 'malaybalay', 'name': 'Bukidnon Highlands Farm Venue',
+    'location': 'Malaybalay City, Bukidnon', 'price': 24000,
+    'image': 'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=900&q=80',
+    'desc': 'A charming farm setting for rustic weddings, outdoor receptions, and team outings.',
+    'capacity': 'Up to 120 guests', 'schedule': 'Farm setting', 'duration': '5 hours',
+    'tags': ['Rustic', 'Wedding', 'Outing']
+  },
+  {
+    'value': 'kidapawan', 'name': 'Kidapawan Mountain Garden Venue',
+    'location': 'Kidapawan City, North Cotabato', 'price': 27500,
+    'image': 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=900&q=80',
+    'desc': 'A garden venue with mountain views, perfect for weddings and formal receptions.',
+    'capacity': 'Up to 200 guests', 'schedule': 'Garden setup', 'duration': '5 hours',
+    'tags': ['Wedding', 'Reception', 'Garden']
+  },
+  {
+    'value': 'koronadal', 'name': 'Koronadal City Events Hall',
+    'location': 'Koronadal City, South Cotabato', 'price': 35000,
+    'image': 'https://images.unsplash.com/photo-1527529482837-4698179dc6ce?auto=format&fit=crop&w=900&q=80',
+    'desc': 'A modern indoor hall for conventions, training sessions, and awarding ceremonies.',
+    'capacity': 'Up to 250 guests', 'schedule': 'Weekdays & weekends', 'duration': '6 hours',
+    'tags': ['Convention', 'Training', 'Awards']
+  },
+  {
+    'value': 'cotabato', 'name': 'Cotabato City Grand Hall',
+    'location': 'Cotabato City, BARMM', 'price': 31000,
+    'image': 'https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=900&q=80',
+    'desc': 'A spacious cultural hall for weddings, community gatherings, and formal programs.',
+    'capacity': 'Up to 220 guests', 'schedule': 'Formal events', 'duration': '5 hours',
+    'tags': ['Cultural', 'Wedding', 'Program']
+  },
+  {
+    'value': 'iligan', 'name': 'Iligan Lakeside Events Venue',
+    'location': 'Iligan City, Lanao del Norte', 'price': 19800,
+    'image': 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=900&q=80',
+    'desc': 'A relaxed lakeside space for birthdays, small receptions, and family celebrations.',
+    'capacity': 'Up to 110 guests', 'schedule': 'Lakeside', 'duration': '4 hours',
+    'tags': ['Birthday', 'Reception', 'Family']
+  },
+  {
+    'value': 'ozamiz', 'name': 'Ozamiz Bayview Pavilion',
+    'location': 'Ozamiz City, Misamis Occidental', 'price': 25500,
+    'image': 'https://images.unsplash.com/photo-142333406e8f27bd507dc7?auto=format&fit=crop&w=900&q=80',
+    'desc': 'A breezy bayview pavilion for receptions, birthday parties, and small gatherings.',
+    'capacity': 'Up to 130 guests', 'schedule': 'Bayview', 'duration': '5 hours',
+    'tags': ['Reception', 'Birthday', 'Party']
+  },
+  {
+    'value': 'dipolog', 'name': 'Dipolog Garden Residences Venue',
+    'location': 'Dipolog City, Zamboanga del Norte', 'price': 23000,
+    'image': 'https://images.unsplash.com/photo-1523438885200-e635ba2c371e?auto=format&fit=crop&w=900&q=80',
+    'desc': 'A cozy garden venue for anniversaries, birthdays, and intimate family events.',
+    'capacity': 'Up to 100 guests', 'schedule': 'Garden setup', 'duration': '4 hours',
+    'tags': ['Anniversary', 'Birthday', 'Family']
+  },
+  {
+    'value': 'surigao', 'name': 'Surigao Island Hopping Venue',
+    'location': 'Surigao City, Surigao del Norte', 'price': 18000,
+    'image': 'https://images.unsplash.com/photo-1507504031003-b417219a0fde?auto=format&fit=crop&w=900&q=80',
+    'desc': 'A tropical outing package with island stops, picnic areas, and beach activities.',
+    'capacity': 'Up to 70 guests', 'schedule': 'Island hopping', 'duration': 'Full day',
+    'tags': ['Outing', 'Beach', 'Adventure']
+  },
+  {
+    'value': 'tandag', 'name': 'Tandag Riverfront Garden',
+    'location': 'Tandag City, Surigao del Sur', 'price': 24500,
+    'image': 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=900&q=80',
+    'desc': 'A peaceful riverfront garden for intimate weddings, receptions, and small parties.',
+    'capacity': 'Up to 90 guests', 'schedule': 'Riverfront', 'duration': '4 hours',
+    'tags': ['Wedding', 'Intimate', 'Garden']
+  },
+  {
+    'value': 'davao-baywalk', 'name': 'Davao Baywalk Events Pavilion',
+    'location': 'Davao City, Davao del Sur', 'price': 37000,
+    'image': 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=900&q=80',
+    'desc': 'A stylish waterfront pavilion for corporate parties, product launches, and receptions.',
+    'capacity': 'Up to 200 guests', 'schedule': 'Evening slots', 'duration': '5 hours',
+    'tags': ['Corporate', 'Launch', 'Reception']
+  },
+  {
+    'value': 'cdo-riverside', 'name': 'CDO Riverside Garden Hall',
+    'location': 'Cagayan de Oro, Misamis Oriental', 'price': 28500,
+    'image': 'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=900&q=80',
+    'desc': 'A riverside garden hall for debuts, weddings, and elegant evening celebrations.',
+    'capacity': 'Up to 170 guests', 'schedule': 'Riverside', 'duration': '5 hours',
+    'tags': ['Debut', 'Wedding', 'Evening']
+  },
+  {
+    'value': 'iligan-falls', 'name': 'Maria Cristina Falls View Venue',
+    'location': 'Iligan City, Lanao del Norte', 'price': 26000,
+    'image': 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80',
+    'desc': 'A scenic falls-view venue for weddings, company outings, and nature celebrations.',
+    'capacity': 'Up to 140 guests', 'schedule': 'Scenic slots', 'duration': '5 hours',
+    'tags': ['Wedding', 'Outing', 'Scenic']
+  },
+  {
+    'value': 'ozamiz-cultural', 'name': 'Ozamiz City Cultural Hall',
+    'location': 'Ozamiz City, Misamis Occidental', 'price': 21500,
+    'image': 'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=900&q=80',
+    'desc': 'A formal cultural hall for programs, recitals, and community celebrations.',
+    'capacity': 'Up to 180 guests', 'schedule': 'Formal events', 'duration': '4 hours',
+    'tags': ['Cultural', 'Program', 'Recital']
+  },
+  {
+    'value': 'dipolog-boulevard', 'name': 'Dipolog Boulevard Event Space',
+    'location': 'Dipolog City, Zamboanga del Norte', 'price': 17500,
+    'image': 'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=900&q=80',
+    'desc': 'A breezy boulevard space for birthdays, small parties, and evening gatherings.',
+    'capacity': 'Up to 90 guests', 'schedule': 'Evening slots', 'duration': '4 hours',
+    'tags': ['Birthday', 'Party', 'Evening']
+  },
+  {
+    'value': 'pagadian', 'name': 'Pagadian Garden Pavilion',
+    'location': 'Pagadian City, Zamboanga del Sur', 'price': 23000,
+    'image': 'https://images.unsplash.com/photo-1564501049412-61c2a3083791?auto=format&fit=crop&w=900&q=80',
+    'desc': 'A garden pavilion for weddings, anniversaries, and small family receptions.',
+    'capacity': 'Up to 120 guests', 'schedule': 'Garden setup', 'duration': '5 hours',
+    'tags': ['Wedding', 'Anniversary', 'Garden']
+  },
+  {
+    'value': 'cdo-central', 'name': 'CDO Central Garden Hall',
+    'location': 'Cagayan de Oro, Misamis Oriental', 'price': 33000,
+    'image': 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=900&q=80',
+    'desc': 'A polished garden hall for corporate dinners, weddings, and formal receptions.',
+    'capacity': 'Up to 200 guests', 'schedule': 'Weekdays & weekends', 'duration': '6 hours',
+    'tags': ['Corporate', 'Wedding', 'Dinner']
+  },
+  {
+    'value': 'davao-riverside', 'name': 'Davao Riverside Garden Venue',
+    'location': 'Davao City, Davao del Sur', 'price': 29500,
+    'image': 'https://images.unsplash.com/photo-1596436889106-be35e843f974?auto=format&fit=crop&w=900&q=80',
+    'desc': 'A riverside garden venue with lush greenery for weddings and receptions.',
+    'capacity': 'Up to 160 guests', 'schedule': 'Riverside', 'duration': '5 hours',
+    'tags': ['Wedding', 'Reception', 'Garden']
+  },
+  {
+    'value': 'gensan-sports', 'name': 'GenSan Sunset Sports Complex',
+    'location': 'General Santos City, South Cotabato', 'price': 20000,
+    'image': 'https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?auto=format&fit=crop&w=900&q=80',
+    'desc': 'An open complex for community events, sports gatherings, and large parties.',
+    'capacity': 'Up to 400 guests', 'schedule': 'Open grounds', 'duration': 'Full day',
+    'tags': ['Community', 'Sports', 'Party']
+  },
+  {
+    'value': 'tagum-center', 'name': 'Tagum Event Center',
+    'location': 'Tagum City, Davao del Norte', 'price': 27500,
+    'image': 'https://images.unsplash.com/photo-1522798514-97ceb8c4f1c8?auto=format&fit=crop&w=900&q=80',
+    'desc': 'A flexible indoor center for conventions, seminars, and awarding ceremonies.',
+    'capacity': 'Up to 260 guests', 'schedule': 'Weekdays & weekends', 'duration': '6 hours',
+    'tags': ['Convention', 'Seminar', 'Awards']
+  },
+  {
+    'value': 'siargao-garden', 'name': 'Siargao Island Garden Venue',
+    'location': 'Siargao Island, Surigao del Norte', 'price': 31000,
+    'image': 'https://images.unsplash.com/photo-1535827841776-24afc1e255ac?auto=format&fit=crop&w=900&q=80',
+    'desc': 'A tropical garden venue for intimate weddings, receptions, and sunset dinners.',
+    'capacity': 'Up to 130 guests', 'schedule': 'Sunset slots', 'duration': '5 hours',
+    'tags': ['Wedding', 'Intimate', 'Dinner']
+  },
+  {
+    'value': 'butuan-cultural', 'name': 'Butuan City Cultural Center',
+    'location': 'Butuan City, Agusan del Norte', 'price': 24500,
+    'image': 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=900&q=80',
+    'desc': 'A cultural center for programs, weddings, and formal family celebrations.',
+    'capacity': 'Up to 190 guests', 'schedule': 'Formal events', 'duration': '5 hours',
+    'tags': ['Cultural', 'Wedding', 'Program']
+  }
+] %}
+
+{% macro icoUser() %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"></path></svg>{% endmacro %}
+{% macro icoMail() %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg>{% endmacro %}
+{% macro icoShield() %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.1 7.5 9.5 4.4-1.4 7.5-4.9 7.5-9.5V6L12 3Z"></path><path d="m9 12 2 2 4-4"></path></svg>{% endmacro %}
+{% macro icoClock() %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3.2 2"></path></svg>{% endmacro %}
+{% macro icoPin() %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.4 6.5-11A6.5 6.5 0 1 0 5.5 10c0 5.6 6.5 11 6.5 11Z"></path><circle cx="12" cy="10" r="2.3"></circle></svg>{% endmacro %}
+{% macro icoUsers() %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"></circle><path d="M3 20c0-3.2 2.7-5.2 6-5.2s6 2 6 5.2"></path><path d="M16 5.2a3.2 3.2 0 0 1 0 6.1M17 14.9c2.4.5 4 2.2 4 5.1"></path></svg>{% endmacro %}
+{% macro icoCalendar() %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M8 3v4M16 3v4M3 10h18"></path></svg>{% endmacro %}
+{% macro icoSpark() %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z"></path><path d="m18.5 16.5.7 2.1 2.1.7-2.1.7-.7 2.1-.7-2.1-2.1-.7 2.1-.7.7-2.1Z"></path></svg>{% endmacro %}
+{% macro icoCheck() %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"></path></svg>{% endmacro %}
+{% macro icoHelp() %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9.6 9a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2.1-2.4 3.8"></path><path d="M12 17.5h.01"></path></svg>{% endmacro %}
+
+<section class="ud-hero">
+  <p class="ud-kicker">Member Dashboard · Mindanao Collection</p>
+  <h1>Welcome, {{ name }}</h1>
+  <p>
+    Your account is verified and your session is active. {{ system_description }}
+    Explore 30 handpicked venues across Mindanao, compare package details, and choose the event that fits your celebration.
+  </p>
+  <div class="ud-hero-meta">
+    <span class="ud-chip">{{ icoPin() }} Mindanao only</span>
+    <span class="ud-chip">{{ icoSpark() }} 30 curated venues</span>
+    <span class="ud-chip">{{ icoShield() }} Secure session</span>
+  </div>
+</section>
+
+{% if selection %}
+<div class="ud-feedback feedback-{{ selection.status }}">
+  <span class="ud-feedback-icon">
+    {% if selection.status == 'approved' %}{{ icoCheck() }}
+    {% elif selection.status == 'pending' %}{{ icoClock() }}
+    {% else %}{{ icoHelp() }}{% endif %}
+  </span>
+  <div class="ud-feedback-copy">
+    <p class="ud-feedback-title">
+      {% if selection.status == 'approved' %}Approved — reservation confirmed
+      {% elif selection.status == 'pending' %}Pending admin approval
+      {% elif selection.status == 'unavailable' %}Unavailable for your date
+      {% else %}Reservation needs revision{% endif %}
+    </p>
+    <p class="ud-feedback-text">
+      {% if selection.status == 'approved' %}
+        Great news! <strong>{{ selection.venue_name }}</strong> on <strong>{{ selection.reservation_date }}</strong> was approved.
+        You can now proceed with your booking.
+      {% elif selection.status == 'pending' %}
+        Your request for <strong>{{ selection.venue_name }}</strong> on <strong>{{ selection.reservation_date }}</strong>
+        is waiting for admin review.
+      {% elif selection.status == 'unavailable' %}
+        <strong>{{ selection.venue_name }}</strong> is already reserved on <strong>{{ selection.reservation_date }}</strong>.
+        Please choose another date or venue.
+      {% else %}
+        Your request for <strong>{{ selection.venue_name }}</strong> on <strong>{{ selection.reservation_date }}</strong>
+        was not approved. Choose another venue or date.
+      {% endif %}
+      {% if selection.decision_note %}<br><span class="ud-feedback-remark">Admin remark: {{ selection.decision_note }}</span>{% endif %}
+    </p>
+  </div>
+  <span class="ud-feedback-meta">
+    {% if selection.decided_at %}Decided {{ selection.decided_at }}{% else %}Submitted {{ selection.created_at }}{% endif %}
+  </span>
+</div>
+{% endif %}
+
+{% if notice %}
+<div class="ud-toast ud-toast--{{ notice.type }}" id="venueToast" role="status">
+  <span class="ud-toast-icon">
+    {% if notice.type == 'approved' %}{{ icoCheck() }}{% else %}{{ icoHelp() }}{% endif %}
+  </span>
+  <div class="ud-toast-copy">
+    <strong>{{ notice.title }}</strong>
+    <span>{{ notice.message }}</span>
+  </div>
+  <button type="button" class="ud-toast-close" id="venueToastClose" aria-label="Dismiss notification">×</button>
+</div>
+{% endif %}
+
+{# History and notifications are now available from the top navigation. #}
+
+<div class="ud-layout">
+  <aside class="ud-sidebar">
+    <div class="ud-summary" id="udSummary"
+         data-submitted-key="{{ selection.venue_key if selection else '' }}"
+         data-status-note="{% if selection %}{{ selection.status|title }} request — {{ 'awaiting admin approval' if selection.status == 'pending' else ('approved by admin' if selection.status == 'approved' else 'needs revision') }}{% endif %}">
+      <div class="ud-card-head">
+        <span class="ud-card-icon">{{ icoSpark() }}</span>
+        <h2>Your selection</h2>
+      </div>
+      {% if selection %}
+      <div class="ud-status-badge status-{{ selection.status }}">
+        {{ selection.status|title }}
+      </div>
+      {% endif %}
+      <p class="ud-summary-title" id="udSummaryTitle">No venue selected yet</p>
+      <div class="ud-summary-location-row">
+        {{ icoPin() }}
+        <p class="ud-summary-location" id="udSummaryLocation">Choose an event card to see details here.</p>
+      </div>
+      <div class="ud-summary-location-row">
+        {{ icoCalendar() }}
+        <p class="ud-summary-location" id="udSummaryDate">Choose a preferred reservation date.</p>
+      </div>
+      <div class="ud-summary-price-wrap">
+        <span class="ud-summary-price-label">Starting package</span>
+        <p class="ud-summary-price" id="udSummaryPrice">₱0</p>
+      </div>
+      <form id="resortForm" action="{{ url_for('select_resort') }}" method="POST" class="ud-confirm-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="venue_key" id="venueKey" value="">
+        <label class="ud-date-label" for="reservationDate">Preferred reservation date</label>
+        <input class="ud-date-input" id="reservationDate" name="reservation_date" type="date"
+               min="{{ today }}" value="{{ selection.reservation_date if selection and selection.reservation_date else '' }}" required>
+        <button type="submit" class="ud-confirm" id="udConfirmBtn" disabled>Submit Reservation</button>
+      </form>
+      <p class="ud-summary-note" id="udSummaryNote"></p>
+    </div>
+  </aside>
+
+  <main class="ud-main">
+    <div class="ud-section-head">
+      <div>
+        <span class="ud-section-kicker">Curated for you</span>
+        <h2>30 Mindanao venues</h2>
+        <p>Resorts, halls, gardens, and pavilions across the island — pick one to continue.</p>
+      </div>
+      <span class="venue-tag ud-count-badge">Mindanao only</span>
+    </div>
+
+    <div class="ud-grid">
+      {% for venue in venues %}
+      <label class="venue-card">
+        <input type="radio" name="venue" value="{{ venue.value }}"
+               {% if selection and selection.venue_key == venue.value %}checked{% endif %}
+               data-name="{{ venue.name }}"
+               data-location="{{ venue.location }}"
+               data-price="{{ venue.price }}">
+        <div class="venue-image-wrap">
+          <img class="venue-image" loading="lazy" referrerpolicy="no-referrer"
+               src="{{ venue.image }}" alt="{{ venue.name }}">
+          <span class="venue-badge">{{ icoPin() }} Mindanao</span>
+          <span class="venue-check">{{ icoCheck() }}</span>
+        </div>
+        <div class="venue-body">
+          <span class="venue-location">{{ icoPin() }} {{ venue.location.split(',')[0] }}</span>
+          <h3 class="venue-title">{{ venue.name }}</h3>
+          <p class="venue-desc">{{ venue.desc }}</p>
+          <div class="venue-meta">
+            <span>{{ icoUsers() }} {{ venue.capacity }}</span>
+            <span>{{ icoCalendar() }} {{ venue.schedule }}</span>
+            <span>{{ icoClock() }} {{ venue.duration }}</span>
+          </div>
+          <div class="venue-tags">
+            {% for tag in venue.tags %}<span class="venue-tag">{{ tag }}</span>{% endfor %}
+          </div>
+          <div class="venue-footer">
+            <div class="venue-price">₱{{ '{:,}'.format(venue.price) }}<small>Starting package</small></div>
+            <span class="venue-select">Select</span>
+          </div>
+        </div>
+      </label>
+      {% endfor %}
+    </div>
+  </main>
+</div>
+
+{% endblock %}

@@ -1,0 +1,295 @@
+{% extends 'base.html' %}
+{% block title %}Admin Control Center - {{ system_name }}{% endblock %}
+{% block body_class %}pm-admin{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/premium.css') }}">
+<script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/premium.js') }}" defer></script>
+{% endblock %}
+
+{% block content %}
+<div id="dashboardState" data-payload="{{ payload|tojson|forceescape }}"
+     data-endpoint="{{ url_for('admin_dashboard_data') }}"
+     data-csrf="{{ csrf_token }}"></div>
+
+<div class="admin-shell admin-shell--focused">
+
+  <header class="admin-hero admin-hero--priority">
+    <div>
+      <p class="admin-kicker">{{ system_name }} · Admin Control Center</p>
+      <h1>Venue approvals</h1>
+      <p class="admin-intro">
+        Review member venue requests and decide. The member is notified automatically after your decision.
+      </p>
+    </div>
+    <div class="admin-hero-badges">
+      <span class="admin-badge badge-pending">Pending {{ payload.summary.pending_requests }}</span>
+      <span class="admin-badge badge-approved">Approved {{ payload.summary.approved_requests }}</span>
+      <span class="admin-badge badge-rejected">Rejected {{ payload.summary.rejected_requests }}</span>
+      <span class="admin-badge badge-completed">Completed {{ payload.summary.completed_requests }}</span>
+    </div>
+  </header>
+
+  <section class="content-card admin-panel admin-priority-panel">
+    <div class="admin-section-head">
+      <div>
+        <h2>Requests from members</h2>
+        <p>Only the requests that need your attention are shown here first.</p>
+      </div>
+      <span class="admin-priority-count">{{ payload.summary.pending_requests }} pending</span>
+    </div>
+
+    <table class="data-table admin-request-table" id="requestTable">
+      <thead>
+        <tr><th>Member</th><th>Venue</th><th>Requested date</th><th>Amount</th>
+            <th>Status</th><th>Availability</th><th>Submitted</th><th>Decision</th></tr>
+      </thead>
+      <tbody>
+        {% for row in payload.requests %}
+        <tr>
+          <td><strong>{{ row.username }}</strong><small>{{ row.email }}</small></td>
+          <td>{{ row.venue }}</td>
+          <td>{{ row.reservation_date }}</td>
+          <td>₱{{ '{:,}'.format(row.price) }}</td>
+          <td><span class="admin-status status-{{ row.status }}">{{ row.status|title }}</span></td>
+          <td>
+            <span class="admin-availability {% if row.available %}available{% else %}unavailable{% endif %}">
+              {{ 'Available' if row.available else 'Unavailable' }}
+            </span>
+          </td>
+          <td>{{ row.created_at }}</td>
+          <td>
+            {% if row.status == 'pending' %}
+            <form method="POST" action="{{ url_for('decide_resort_request', request_id=row.id, decision='review') }}" class="admin-decision-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <input class="admin-remark" type="text" name="remark" maxlength="300" placeholder="Optional remark">
+              <div class="admin-decision-actions">
+                <button type="submit" name="decision" value="approve" class="admin-mini approve">Approve</button>
+                <button type="submit" name="decision" value="reject" class="admin-mini reject">Reject</button>
+              </div>
+            </form>
+            {% else %}
+            <span class="admin-decided">{{ row.decided_at }}</span>
+            {% if row.note %}<small>{{ row.note }}</small>{% endif %}
+            {% if row.can_complete %}
+            <form method="POST" action="{{ url_for('complete_resort_request', request_id=row.id) }}" class="admin-decision-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <input class="admin-remark" type="text" name="remark" maxlength="300" placeholder="Completion note">
+              <button type="submit" class="admin-mini complete">Mark Completed</button>
+            </form>
+            {% endif %}
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <details class="admin-details">
+    <summary>Monitoring details</summary>
+
+    <section class="content-card admin-panel">
+      <div class="admin-section-head">
+        <div>
+          <h2>Today's summary</h2>
+          <p>Activity recorded since midnight Philippine time.</p>
+        </div>
+      </div>
+      <div class="summary-grid" id="summaryGrid">
+        <div class="summary-card"><span>Successful log-ins</span><strong id="sumSuccess">{{ payload.summary.login_success }}</strong></div>
+        <div class="summary-card"><span>Failed log-ins</span><strong id="sumFailed">{{ payload.summary.login_failed }}</strong></div>
+        <div class="summary-card"><span>Accounts locked now</span><strong id="sumLocked">{{ payload.summary.accounts_locked }}</strong></div>
+        <div class="summary-card"><span>IPs blocked now</span><strong id="sumIps">{{ payload.summary.ips_blocked }}</strong></div>
+        <div class="summary-card"><span>OTPs sent</span><strong id="sumOtpSent">{{ payload.summary.otp_sent }}</strong></div>
+        <div class="summary-card"><span>OTPs failed</span><strong id="sumOtpFailed">{{ payload.summary.otp_failed }}</strong></div>
+        <div class="summary-card"><span>Alert emails sent</span><strong id="sumAlerts">{{ payload.summary.alerts }}</strong></div>
+        <div class="summary-card"><span>Total users</span><strong id="sumUsers">{{ payload.summary.total_users }}</strong></div>
+        <div class="summary-card"><span>Active users</span><strong id="sumActive">{{ payload.summary.active_users }}</strong></div>
+        <div class="summary-card"><span>Verified users</span><strong id="sumVerified">{{ payload.summary.verified_users }}</strong></div>
+        <div class="summary-card"><span>Pending requests</span><strong id="sumPending">{{ payload.summary.pending_requests }}</strong></div>
+        <div class="summary-card"><span>Approved requests</span><strong id="sumApproved">{{ payload.summary.approved_requests }}</strong></div>
+        <div class="summary-card"><span>Rejected requests</span><strong id="sumRejected">{{ payload.summary.rejected_requests }}</strong></div>
+        <div class="summary-card"><span>Unavailable requests</span><strong id="sumUnavailable">{{ payload.summary.unavailable_requests }}</strong></div>
+        <div class="summary-card"><span>Completed requests</span><strong id="sumCompleted">{{ payload.summary.completed_requests }}</strong></div>
+        <div class="summary-card"><span>Total reviews</span><strong id="sumReviews">{{ payload.summary.total_reviews }}</strong></div>
+      </div>
+    </section>
+
+    <section class="content-card admin-panel">
+      <div class="admin-section-head">
+        <div>
+          <h2>Failed log-ins per hour</h2>
+          <p>Last 24 hours, Philippine time.</p>
+        </div>
+      </div>
+      <div class="chart-wrap"><canvas id="failChart" width="760" height="220"></canvas></div>
+    </section>
+
+    <div class="admin-split">
+      <section class="content-card admin-panel">
+        <div class="admin-section-head">
+          <div>
+            <h2>Top IP addresses</h2>
+            <p>Five IPs with the most failures in 24 hours.</p>
+          </div>
+        </div>
+        <table class="data-table" id="ipTable">
+          <thead><tr><th>IP address</th><th>Failures</th><th>Blocked now</th></tr></thead>
+          <tbody>
+            {% for row in payload.top_ips %}
+            <tr><td>{{ row.ip }}</td><td>{{ row.count }}</td><td>{{ 'Yes' if row.blocked else 'No' }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </section>
+
+      <section class="content-card admin-panel">
+        <div class="admin-section-head">
+          <div>
+            <h2>Monitoring flags</h2>
+            <p>Findings written by the monitoring script.</p>
+          </div>
+        </div>
+        <table class="data-table" id="flagTable">
+          <thead><tr><th>Pattern</th><th>Target</th><th>Details</th><th>Flagged</th></tr></thead>
+          <tbody>
+            {% for row in payload.flags %}
+            <tr><td>{{ row.pattern }}</td><td>{{ row.target }}</td><td>{{ row.details }}</td><td>{{ row.flag_date }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </section>
+    </div>
+
+    <section class="content-card admin-panel">
+      <div class="admin-section-head">
+        <div>
+          <h2>Registered users</h2>
+          <p>Read-only account overview connected to the user table.</p>
+        </div>
+      </div>
+      <table class="data-table" id="userTable">
+        <thead>
+          <tr><th>ID</th><th>Username</th><th>Email</th><th>Role</th><th>Status</th>
+              <th>Verified</th><th>Failed</th><th>Tier</th><th>Last login</th></tr>
+        </thead>
+        <tbody>
+          {% for row in payload.users %}
+          <tr>
+            <td>{{ row.id }}</td><td>{{ row.username }}</td><td>{{ row.email }}</td>
+            <td>{{ row.role }}</td><td>{{ row.status }}</td><td>{{ row.verified }}</td>
+            <td>{{ row.failed }}</td><td>{{ row.tier }}</td><td>{{ row.last_login }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="content-card admin-panel">
+      <div class="admin-section-head">
+        <div>
+          <h2>Recent events</h2>
+          <p>Latest 50 events. Filter below; every value is escaped before display.</p>
+        </div>
+      </div>
+
+      <form id="filterForm" method="GET" action="{{ url_for('admin_dashboard') }}" class="filter-form">
+        <label>From <input type="date" name="date_from" value="{{ request.args.get('date_from','') }}"></label>
+        <label>To <input type="date" name="date_to" value="{{ request.args.get('date_to','') }}"></label>
+        <label>Event <input type="text" name="event_type" value="{{ request.args.get('event_type','') }}"></label>
+        <label>Username <input type="text" name="username" value="{{ request.args.get('username','') }}"></label>
+        <label>IP <input type="text" name="ip" value="{{ request.args.get('ip','') }}"></label>
+        <button type="submit" class="secondary-button">Apply</button>
+      </form>
+
+      <table class="data-table" id="eventTable">
+        <thead>
+          <tr><th>ID</th><th>Time (UTC)</th><th>Event</th><th>Username typed</th>
+              <th>User ID</th><th>IP</th><th>Details</th><th>Browser</th></tr>
+        </thead>
+        <tbody>
+          {% for row in payload.events %}
+          <tr>
+            <td>{{ row.id }}</td><td>{{ row.created_at }}</td><td>{{ row.event_type }}</td>
+            <td>{{ row.username_typed }}</td><td>{{ row.user_id }}</td><td>{{ row.ip_address }}</td>
+            <td>{{ row.details }}</td><td>{{ row.user_agent }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="content-card admin-panel">
+      <div class="admin-section-head">
+        <div>
+          <h2>Venue Ratings &amp; Reviews</h2>
+          <p>Average satisfaction per venue, review counts, and written feedback.</p>
+        </div>
+        <span class="admin-priority-count">{{ payload.summary.total_reviews }} reviews</span>
+      </div>
+
+      {% if payload.venue_stats %}
+      <div class="venue-stat-grid">
+        {% for stat in payload.venue_stats %}
+        <article class="venue-stat-card">
+          <h3>{{ stat.venue }}</h3>
+          <p class="venue-stat-average">★ {{ stat.average }} <span>/ 5</span></p>
+          <p class="venue-stat-total">{{ stat.total }} review{{ '' if stat.total == 1 else 's' }}</p>
+          <div class="rating-distribution">
+            {% for star in [5,4,3,2,1] %}
+            <span>{{ star }}★ {{ stat.distribution[star] }}</span>
+            {% endfor %}
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="ud-empty">No reviews submitted yet.</p>
+      {% endif %}
+
+      <table class="data-table" id="reviewTable">
+        <thead>
+          <tr><th>User</th><th>Venue</th><th>Reservation</th><th>Stars</th><th>Feedback</th><th>Submitted</th></tr>
+        </thead>
+        <tbody>
+          {% for review in payload.reviews %}
+          <tr>
+            <td>{{ review.username }}</td>
+            <td>{{ review.venue_name }}</td>
+            <td>#{{ review.reservation_id }}</td>
+            <td>{{ review.stars }}/5</td>
+            <td>{{ review.review }}</td>
+            <td>{{ review.created_at }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="content-card admin-panel">
+      <div class="admin-section-head">
+        <div>
+          <h2>Notification activity</h2>
+          <p>Recent user notifications created by reservation actions and reviews.</p>
+        </div>
+      </div>
+      <table class="data-table" id="adminNotificationTable">
+        <thead><tr><th>User</th><th>Type</th><th>Title</th><th>Message</th><th>Date</th></tr></thead>
+        <tbody>
+          {% for n in payload.notifications %}
+          <tr>
+            <td>{{ n.username }}</td>
+            <td>{{ n.type|title }}</td>
+            <td>{{ n.title }}</td>
+            <td>{{ n.message }}</td>
+            <td>{{ n.created_at }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  </details>
+
+</div>
+{% endblock %}

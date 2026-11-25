@@ -1,0 +1,37 @@
+{# Shared brand panel. Pages set brand_* variables before including this file. #}
+{% set kicker = brand_kicker|default('Where every') %}
+{% set accent = brand_accent|default('moment matters.') %}
+{% set tagline = brand_tagline|default(['Creating Moments.', 'Managing Experiences.']) %}
+{% set features = brand_features|default([
+  'Verified, encrypted attendee access',
+  'Real-time security monitoring',
+  'Seamless event management'
+]) %}
+
+<aside class="lux-brand">
+  <div class="lux-logo lux-reveal d1">
+    <div class="lux-logo-mark"><span class="lux-logo-spark">E</span></div>
+    <div class="lux-logo-type">
+      <strong>{{ system_name|default('EVENTRA') }}</strong>
+      <small>{{ system_subtitle|default('Resort & Event Management System') }}</small>
+    </div>
+  </div>
+
+  <h2 class="lux-reveal d2">{{ kicker }}<br><em>{{ accent }}</em></h2>
+
+  <p class="lux-tagline lux-reveal d3">
+    {{ tagline[0] }}<br><span>{{ tagline[1] }}</span>
+  </p>
+
+  <ul class="lux-feature-list lux-reveal d4">
+    {% for item in features %}
+      <li><span class="lux-feature-dot"></span>{{ item }}</li>
+    {% endfor %}
+  </ul>
+
+  <div class="lux-equalizer lux-reveal d5" aria-hidden="true">
+    <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+  </div>
+
+  <p class="lux-brand-foot lux-reveal d6">Premium Event Technology &middot; 2026</p>
+</aside>

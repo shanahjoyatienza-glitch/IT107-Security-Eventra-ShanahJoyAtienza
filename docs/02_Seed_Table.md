@@ -1,0 +1,24 @@
+# Personal Seed Table
+
+**Student number:** 241-00280 → **D1 = 8** (second-to-last digit), **D2 = 0** (last digit).
+`mod` = remainder after division. Place this table on the first page of the documentation.
+
+| Parameter | Formula | Example (D1=4, D2=7) | Mine (D1=8, D2=0) | Where enforced |
+|---|---|---|---|---|
+| Min username length | 6 + (D1 mod 3) | 7 | **8** | `app.py` SEED → `validate_registration()` |
+| Max username length | 16 + (D2 mod 5) | 18 | **16** | same |
+| Min password length | 8 + (D2 mod 4) | 11 | **8** | `password_is_weak()` |
+| Max length of each name field | 20 + D2 | 27 | **20** | `validate_name()` |
+| Failed log-ins before “Forgot Password?” appears | 2 + (D1 mod 2) | 2 | **2** | `index.html` + `sess()['login_failed']` |
+| Lockout tier 1 (seconds) | 15 + D1 | 19 | **23** | `record_failure()` |
+| Lockout tier 2 (seconds) | 30 + (2 × D1) | 38 | **46** | same |
+| Lockout tier 3 (seconds) | 60 + (4 × D1) | 76 | **92** | same |
+| OTP expiry (minutes) | 3 + (D2 mod 3) | 4 | **3** | `create_otp()` |
+| Idle session timeout (minutes) | 5 + (D1 mod 5) | 9 | **8** | `IDLE_SECONDS`, `security.js` |
+| IP block threshold (failures / 10 min, any account) | 8 + D2 | 15 | **8** | `record_failure()`, `scripts/monitor.py` |
+| Auth question A | Q[(D2 mod 8)+1] | Q8 | **Q1** — What was the name of your first pet? | `SECURITY_QUESTIONS` |
+| Auth question B | Q[((D2+3) mod 8)+1] | Q3 | **Q4** — What is your mother’s maiden first name? | same |
+| Auth question C | Q[((D2+5) mod 8)+1] | Q5 | **Q6** — What was the first song you learned by heart? | same |
+
+Additional constants: OTP max attempts **3**, resend cooldown **60 s**, max **3**
+resends per 15 minutes, IP block duration **600 s** (10 minutes).

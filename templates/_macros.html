@@ -1,0 +1,38 @@
+{% macro text_field(name, label, value='', required=true, type='text', placeholder='', readonly=false) %}
+<div class="field">
+  <label for="{{ name }}">{{ label }}{% if required %}<span class="req">*</span>{% else %}<span class="opt"> optional</span>{% endif %}</label>
+  <input id="{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ value }}"
+         placeholder="{{ placeholder }}"{% if readonly %} readonly{% endif %}
+         autocomplete="off">
+  <span class="field-error" id="err-{{ name }}" aria-live="polite">{{ form_errors.get(name, '') or '' }}</span>
+</div>
+{% endmacro %}
+
+{% macro select_field(name, label, options, selected='', required=true) %}
+<div class="field">
+  <label for="{{ name }}">{{ label }}{% if required %}<span class="req">*</span>{% else %}<span class="opt"> optional</span>{% endif %}</label>
+  <select id="{{ name }}" name="{{ name }}">
+    {% for opt in options %}
+      <option value="{{ opt }}"{% if opt == selected %} selected{% endif %}>{{ opt if opt else '-- Select --' }}</option>
+    {% endfor %}
+  </select>
+  <span class="field-error" id="err-{{ name }}" aria-live="polite">{{ form_errors.get(name, '') or '' }}</span>
+</div>
+{% endmacro %}
+
+{% macro captcha(purpose) %}
+<div class="field">
+  <label>CAPTCHA<span class="req">*</span></label>
+  <div class="captcha-row">
+    <img class="captcha-image" data-captcha-question="{{ purpose }}"
+         src="{{ url_for('captcha_image', purpose=purpose) }}"
+         width="220" height="54" alt="CAPTCHA characters">
+    <button type="button" class="small-button captcha-refresh"
+            data-captcha-refresh="{{ url_for('captcha_refresh', purpose=purpose) }}">Refresh</button>
+  </div>
+  <label for="captcha_text_{{ purpose }}">Type the answer<span class="req">*</span></label>
+  <input id="captcha_text_{{ purpose }}" name="captcha_text" type="text"
+         maxlength="8" placeholder="Type the 5 characters" autocomplete="off">
+  <span class="field-error" id="err-captcha-{{ purpose }}" aria-live="polite"></span>
+</div>
+{% endmacro %}
