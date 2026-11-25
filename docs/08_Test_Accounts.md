@@ -8,22 +8,28 @@ visible during the demo.
 | Role | Username | Password | Email / inbox | Notes |
 |---|---|---|---|---|
 | Administrator | `admin` | `Admin123!` | configured `ADMIN_EMAIL` | Created directly in the DB, never through registration. Use `/admin/login` (no CAPTCHA there), then OTP. Opens `/admin/dashboard`. |
+| Member | `shanahjoy` | the password typed at registration | `sja.shanahjoyatienza@gmail.com` | Restored/activated on 25 Nov 2026 — see note below. |
 | Member | `demo_user1` | `DemoPass123!` | `demo1@example.com` | Spare member for lockout / password-change demos; OTP printed to terminal. |
 | Member | `demo_user2` | `DemoPass123!` | `demo2@example.com` | Spare member for attack tests; OTP printed to terminal. |
 
-## Removed account
+## Account history / email correction
 
-The former member account `shanahjoy` (user id 6,
-`sja.shanahjoyatienza@gmail.com`) was deleted on 25 Nov 2026 together with its
-OTPs, password history and sessions. Its **Gmail address, username, ID number and
-ticket reference are now free** for a fresh registration.
-
-- A full pre-deletion backup is kept at `eventra_backup_before_account_delete.db`
+- The original member `shanahjoy` (user id 6) was deleted earlier at the owner's
+  request; its data was preserved in `eventra_backup_before_account_delete.db`
   (ignored by Git).
+- A new registration then created user id 26 with the same username but a **typo**
+  email (`sj.shanahjoyatienza@gmail.com`, missing the `a`), so the registration OTP
+  could never arrive and the account stayed inactive.
+- On 25 Nov 2026 the email on user 26 was corrected to
+  `sja.shanahjoyatienza@gmail.com`, the expired OTP and stale session were removed,
+  and the account was activated (`is_active = 1`, `verified_at` set). An
+  `ACCOUNT_VERIFIED` event was appended to the log. **The password is the one typed
+  during that registration** (the old `Eventra123` hash was not copied over).
 - The 95 `activity_log` rows that reference user id 6 were deliberately **kept** —
   the handout requires the log to be append-only.
-- **Note:** that Gmail address is still the configured `ADMIN_EMAIL`, so administrator
-  OTPs and alerts will continue to arrive there. One inbox can serve both roles.
+- **Note:** that Gmail address is still the configured `ADMIN_EMAIL` and
+  `SENDER_EMAIL`, so administrator OTPs and alerts continue to arrive there.
+  One inbox can serve both roles.
 
 ## Demo cautions
 
