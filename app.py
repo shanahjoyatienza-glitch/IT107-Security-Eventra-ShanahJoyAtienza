@@ -633,7 +633,7 @@ def inject_common():
         "seed": SEED,
         "idle_seconds": IDLE_SECONDS,
         "lockout": lockout_info(),
-        "questions": SECURITY_QUESTIONS,
+        "questions": QUESTION_BANK,
         "name_extensions": NAME_EXTENSIONS,
         "ticket_types": TICKET_TYPES,
         "recaptcha_site_key": conf("RECAPTCHA_SITE_KEY", ""),
@@ -1146,12 +1146,16 @@ def validate_registration(form):
         q = v.get(f"security_q{i}")
         a = (form.get(f"security_a{i}") or "").strip()
         v[f"security_q{i}"] = q
-        if q not in SECURITY_QUESTIONS:
+        if q not in QUESTION_BANK:
             e[f"security_q{i}"] = "Please choose a valid security question."
         if not 2 <= len(a) <= 50 or not re.fullmatch(r"[A-Za-z]+(?: [A-Za-z]+)*", a):
             e[f"security_a{i}"] = "Answer must be 2-50 characters, letters and spaces only, with no double spaces."
         else:
             v[f"security_a{i}"] = _normalize_answer(a)
+
+    selected = [v.get(f"security_q{i}") for i in (1, 2, 3)]
+    if len(set(selected)) != 3:
+        e["security_q3"] = "Each security question must be different."
 
     # System fields
     if v["ticket_type"] not in TICKET_TYPES:
@@ -1596,7 +1600,7 @@ def forgot_password_verify_submit():
     if not correct:
         if user:
             record_failure(user, s.get("pwreset_username", ""))
-        flash_msg("One or more answers are incorrect.", "error")
+        flash_msg("The answer does not match our records. Please try again.", "error")
         return redirect(url_for("forgot_password_verify_page"))
 
     conn = get_db_connection()

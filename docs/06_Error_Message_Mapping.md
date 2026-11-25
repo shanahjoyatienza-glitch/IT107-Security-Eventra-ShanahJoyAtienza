@@ -39,7 +39,8 @@ Messages are defined server-side in `app.py` (`validate_name`, `validate_registr
 | Re-enter Password | `Passwords do not match.` case | `Passwords do not match.` |
 | Password | Weak | `Password must be at least 8 characters and include a letter and a number.` |
 | Password | Longer than 64 | `Password must be 64 characters or fewer.` |
-| Security question 1–3 | Not one of your three seeded questions | `Please choose a valid security question.` |
+| Security question 1–3 | Not one of the eight available questions | `Please choose a valid security question.` |
+| Security questions | Same question selected twice or three times | `Each security question must be different.` |
 | Security answer 1–3 | Wrong length or characters | `Answer must be 2-50 characters, letters and spaces only, with no double spaces.` |
 | Privacy consent | Box not ticked | `You must agree to the Privacy Notice to register.` |
 | CAPTCHA | Empty answer on final registration step | `Please enter the CAPTCHA characters.` |
@@ -71,7 +72,7 @@ Messages are defined server-side in `app.py` (`validate_name`, `validate_registr
 | No question chosen at recovery | `Please choose one of your registered questions.` |
 | Reset answers mismatch | `Answers do not match.` |
 | Reset answer bad format | `Answer must be 2-50 characters, letters and spaces only, with no double spaces.` |
-| Reset answer wrong | `One or more answers are incorrect.` |
+| Reset answer wrong | `The answer does not match our records. Please try again.` |
 | Idle warning (demo timeout) | `Your session will expire in <n> seconds due to inactivity.` |
 | Automatic logout after idle timeout | `You have been logged out due to inactivity.` |
 | Manual logout | `You have been logged out.` |

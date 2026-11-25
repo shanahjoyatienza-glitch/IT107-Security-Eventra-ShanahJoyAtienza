@@ -239,6 +239,28 @@
         dots[i].classList.toggle('is-done', i + 1 < n);
       }
     }
+    function syncQuestionOptions() {
+      var selects = [1, 2, 3].map(function (i) {
+        return registerForm.querySelector('[name="security_q' + i + '"]');
+      });
+      var picked = selects.map(function (sel) { return sel ? sel.value : ''; });
+      selects.forEach(function (sel, idx) {
+        if (!sel) { return; }
+        Array.prototype.forEach.call(sel.options, function (option) {
+          if (!option.value) { return; }
+          option.disabled = picked.some(function (value, other) {
+            return other !== idx && value && value === option.value;
+          });
+        });
+      });
+    }
+    var selectsForQuestions = [1, 2, 3].map(function (i) {
+      return registerForm.querySelector('[name="security_q' + i + '"]');
+    });
+    selectsForQuestions.forEach(function (sel) {
+      if (sel) { sel.addEventListener('change', syncQuestionOptions); }
+    });
+
     function collectErrors(step) {
       var errors = {};
       function wanted(s) { return step === 0 || step === s; }
@@ -308,6 +330,12 @@
             check('security_a' + i, 'Answer must be 2-50 characters, letters and spaces only, with no double spaces.');
           }
         }
+        var picks = [value('security_q1'), value('security_q2'), value('security_q3')];
+        for (var j = 0; j < 3; j++) {
+          if (picks[j] && picks.indexOf(picks[j]) !== j) {
+            check('security_q' + (j + 1), 'Each security question must be different.');
+          }
+        }
       }
 
       if (wanted(5)) {
@@ -374,6 +402,7 @@
       }
     });
     showStep(currentStep());
+    syncQuestionOptions();
   }
 
   /* ---- Login validation ------------------------------------------------- */

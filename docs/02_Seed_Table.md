@@ -20,6 +20,14 @@
 | Auth question B | Q[((D2+3) mod 8)+1] | Q3 | **Q4** — What is your mother’s maiden first name? | same |
 | Auth question C | Q[((D2+5) mod 8)+1] | Q5 | **Q6** — What was the first song you learned by heart? | same |
 
+The seeded questions (Q1, Q4, Q6) remain the default set used when an unknown
+username is submitted to Forgot Password, so that path still behaves exactly
+like a real account. For registration the system now exposes the **full eight-
+question bank** (`QUESTION_BANK`) so users have at least six choices and must
+pick three **different** questions. The three chosen keys are saved per user and
+are the exact questions shown on the Forgot Password page; duplicate selections
+are rejected on both client and server.
+
 Additional constants: OTP max attempts **3**, resend cooldown **60 s**, max **3**
 resends per 15 minutes, IP block duration **600 s** (10 minutes).
 
