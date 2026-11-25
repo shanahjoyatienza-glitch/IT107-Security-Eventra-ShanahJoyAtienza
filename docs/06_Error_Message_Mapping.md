@@ -71,6 +71,9 @@ Messages are defined server-side in `app.py` (`validate_name`, `validate_registr
 | Reset answers mismatch | `Answers do not match.` |
 | Reset answer bad format | `Answer must be 2-50 characters, letters and spaces only, with no double spaces.` |
 | Reset answer wrong | `One or more answers are incorrect.` |
+| Idle warning (demo timeout) | `Your session will expire in <n> seconds due to inactivity.` |
+| Automatic logout after idle timeout | `You have been logged out due to inactivity.` |
+| Manual logout | `You have been logged out.` |
 | Direct URL to Change Password | `Please answer your security questions and verify the OTP first.` |
 | Reset password mismatch | `Mismatch Password.` |
 | Weak reset password | `Password must be at least 8 characters and include a letter and a number.` |

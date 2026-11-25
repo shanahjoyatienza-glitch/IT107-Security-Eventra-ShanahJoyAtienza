@@ -22,3 +22,9 @@
 
 Additional constants: OTP max attempts **3**, resend cooldown **60 s**, max **3**
 resends per 15 minutes, IP block duration **600 s** (10 minutes).
+
+**Demo override:** the private config file (outside the web root) contains
+`DEMO_IDLE_SECONDS = 20`, so the live demo uses a 20-second idle timeout with a
+warning at 10 seconds and a post-logout message. Setting it to `0` restores the
+seeded **8 minutes** for a rubric-exact demonstration. The seed value above is
+unchanged and remains the documented requirement.

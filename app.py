@@ -68,7 +68,13 @@ SEED = {
     "idle_minutes": 5 + (8 % 5),          # 8 minutes
     "ip_threshold": 8 + 0,                # 8 failures / 10 minutes
 }
-IDLE_SECONDS = SEED["idle_minutes"] * 60
+# Demo override: set DEMO_IDLE_SECONDS in the private config for a short,
+# observable timeout. 0 restores the seeded 8-minute value.
+try:
+    _demo_idle = int(conf("DEMO_IDLE_SECONDS", 0) or 0)
+except (TypeError, ValueError):
+    _demo_idle = 0
+IDLE_SECONDS = _demo_idle if _demo_idle > 0 else SEED["idle_minutes"] * 60
 IP_WINDOW_SECONDS = 600
 IP_BLOCK_SECONDS = 600
 OTP_MAX_ATTEMPTS = 3
@@ -611,6 +617,7 @@ def inject_common():
         "system_subtitle": SYSTEM_SUBTITLE,
         "system_description": SYSTEM_DESCRIPTION,
         "seed": SEED,
+        "idle_seconds": IDLE_SECONDS,
         "lockout": lockout_info(),
         "questions": SECURITY_QUESTIONS,
         "name_extensions": NAME_EXTENSIONS,
@@ -2238,7 +2245,10 @@ def logout():
     conn.close()
     g.eventra_sid = None
     g.eventra_session = {}
-    flash_msg("You have been logged out.", "success")
+    if request.args.get("reason") == "idle":
+        flash_msg("You have been logged out due to inactivity.", "success")
+    else:
+        flash_msg("You have been logged out.", "success")
     return redirect(url_for("index"))
 
 

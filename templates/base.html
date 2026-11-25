@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app_ui.css') }}">
   {% endif %}
 </head>
-<body class="{% block body_class %}{% endblock %}" data-idle-seconds="{{ seed.idle_minutes * 60 }}" data-authenticated="{{ 1 if s.user_id else 0 }}">
+<body class="{% block body_class %}{% endblock %}" data-idle-seconds="{{ idle_seconds }}" data-authenticated="{{ 1 if s.user_id else 0 }}">
 <div class="site">
 
   <div class="prospect-name">{{ prospect }}</div>

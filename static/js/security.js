@@ -411,20 +411,33 @@
   var idleSeconds = parseInt(document.body.dataset.idleSeconds || '480', 10);
   var authenticated = document.body.dataset.authenticated === '1';
   var lastActivity = Date.now();
+  // For the normal 8-minute timeout warn 60 s early; for a short demo timeout
+  // warn halfway through so the banner is still readable.
+  var warnAt = idleSeconds > 60 ? idleSeconds - 60 : Math.max(1, Math.floor(idleSeconds / 2));
   var idleTimer = setInterval(function () {
     if (!authenticated) { return; }
     var idle = (Date.now() - lastActivity) / 1000;
     var warning = el('idleWarning');
     if (idle >= idleSeconds) {
       clearInterval(idleTimer);
-      window.location.href = '/logout';
-    } else if (idle >= idleSeconds - 60 && !warning) {
+      window.location.href = '/logout?reason=idle';
+    } else if (idle >= warnAt && !warning) {
       warning = document.createElement('div');
       warning.id = 'idleWarning';
       warning.className = 'lockout-banner';
-      warning.textContent = 'Your session will expire in one minute due to inactivity.';
+      var left = Math.max(1, Math.ceil(idleSeconds - idle));
+      warning.textContent = 'Your session will expire in ' + left +
+        (left === 1 ? ' second' : ' seconds') + ' due to inactivity.';
       var main = document.querySelector('.site-main');
       if (main) { main.insertBefore(warning, main.firstChild); }
+    } else if (warning) {
+      if (idle < warnAt) {
+        warning.remove();
+      } else {
+        var remain = Math.max(1, Math.ceil(idleSeconds - idle));
+        warning.textContent = 'Your session will expire in ' + remain +
+          (remain === 1 ? ' second' : ' seconds') + ' due to inactivity.';
+      }
     }
   }, 1000);
   ['mousemove', 'keydown', 'click'].forEach(function (eventName) {
