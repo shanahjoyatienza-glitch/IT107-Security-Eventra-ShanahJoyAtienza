@@ -61,7 +61,7 @@ Messages are defined server-side in `app.py` (`validate_name`, `validate_registr
 
 | Situation | Exact message |
 |---|---|
-| Wrong username or password (both cases) | `Invalid username or password.` |
+| Wrong username or password (both cases) | `<ordinal> attempt - Invalid username or password.` (e.g. `1st attempt - Invalid username or password.`) — the counter comes only from the session, so an unknown username and a wrong password look identical |
 | Missing username or password | `Please enter your username and password.` |
 | Account locked | `Account temporarily locked. Try again in <n> seconds.` |
 | IP blocked | `Too many failed attempts. Try again in <n> seconds.` |

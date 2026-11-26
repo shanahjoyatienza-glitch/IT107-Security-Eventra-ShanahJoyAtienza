@@ -487,6 +487,15 @@ def flash_msg(message, category="info"):
     sess().setdefault("flashes", []).append({"message": str(message), "category": category})
 
 
+def ordinal(n):
+    """1 -> 1st, 2 -> 2nd, 3 -> 3rd, 11 -> 11th, etc."""
+    if 10 <= n % 100 <= 20:
+        suffix = "th"
+    else:
+        suffix = {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+    return f"{n}{suffix}"
+
+
 def csrf_token():
     token = sess().get("csrf")
     if not token:
@@ -1330,7 +1339,7 @@ def begin_login(force_admin=False):
         log_event("LOGIN_FAILED", identifier)
         record_failure(None, identifier)
         sess()["login_failed"] = int(sess().get("login_failed", 0)) + 1
-        flash_msg(generic, "error")
+        flash_msg(f"{ordinal(sess()['login_failed'])} attempt - {generic}", "error")
         return redirect(url_for("admin_login_page") if force_admin else url_for("index"))
 
     remaining_lock = lockout_remaining(user)
@@ -1341,7 +1350,7 @@ def begin_login(force_admin=False):
     if not check_password_hash(user["password_hash"], password):
         record_failure(user, identifier)
         sess()["login_failed"] = int(sess().get("login_failed", 0)) + 1
-        flash_msg(generic, "error")
+        flash_msg(f"{ordinal(sess()['login_failed'])} attempt - {generic}", "error")
         return redirect(url_for("admin_login_page") if force_admin else url_for("index"))
 
     if force_admin and user["role"] != "admin":
