@@ -48,7 +48,7 @@
 
         <div class="lux-honeypot" aria-hidden="true">
           <label for="website">Website</label>
-          <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+          <input id="website" name="website" type="text" placeholder="Leave blank" tabindex="-1" autocomplete="off">
         </div>
 
         <!-- STEP 1: Identity Details -->
@@ -57,13 +57,13 @@
           <h3 class="lux-section-label" id="lux-id-heading"><span>01</span> Identity Details</h3>
           <div class="lux-field-grid">
             {{ text_field('id_number', 'ID Number', form_values.get('id_number', ''), true, 'text', 'xxxx-xxxx') }}
-            {{ text_field('birthdate', 'Birthdate', form_values.get('birthdate', ''), true, 'date') }}
-            {{ text_field('age', 'Age', form_values.get('age', ''), false, 'number', readonly=true) }}
+            {{ text_field('birthdate', 'Birthdate', form_values.get('birthdate', ''), true, 'date', 'YYYY-MM-DD') }}
+            {{ text_field('age', 'Age', form_values.get('age', ''), false, 'number', 'Auto-calculated', true) }}
           </div>
-          {{ text_field('first_name', 'First Name', form_values.get('first_name', ''), true) }}
+          {{ text_field('first_name', 'First Name', form_values.get('first_name', ''), true, 'text', 'e.g. Juan') }}
           <div class="lux-field-grid">
-            {{ text_field('middle_name', 'Middle Name', form_values.get('middle_name', ''), false) }}
-            {{ text_field('last_name', 'Family Name', form_values.get('last_name', ''), true) }}
+            {{ text_field('middle_name', 'Middle Name', form_values.get('middle_name', ''), false, 'text', 'e.g. Carlo (optional)') }}
+            {{ text_field('last_name', 'Family Name', form_values.get('last_name', ''), true, 'text', 'e.g. Dela Cruz') }}
           </div>
           <div class="lux-field-grid">
             {{ select_field('name_extension', 'Name Extension', name_extensions, form_values.get('name_extension', ''), false) }}
@@ -80,14 +80,14 @@
           <h3 class="lux-section-label" id="lux-address-heading"><span>02</span> Address Details</h3>
           <div class="lux-field-grid">
             {{ text_field('purok', 'Purok / Street', form_values.get('purok', ''), true, 'text', 'Street or purok') }}
-            {{ text_field('barangay', 'Barangay', form_values.get('barangay', ''), true) }}
+            {{ text_field('barangay', 'Barangay', form_values.get('barangay', ''), true, 'text', 'e.g. Poblacion') }}
           </div>
           <div class="lux-field-grid">
-            {{ text_field('city', 'Municipality / City', form_values.get('city', ''), true) }}
-            {{ text_field('province', 'Province', form_values.get('province', ''), true) }}
+            {{ text_field('city', 'Municipality / City', form_values.get('city', ''), true, 'text', 'e.g. Butuan') }}
+            {{ text_field('province', 'Province', form_values.get('province', ''), true, 'text', 'e.g. Agusan Del Norte') }}
           </div>
           <div class="lux-field-grid">
-            {{ text_field('country', 'Country', form_values.get('country', ''), true) }}
+            {{ text_field('country', 'Country', form_values.get('country', ''), true, 'text', 'e.g. Philippines') }}
             {{ text_field('zip', 'ZIP Code', form_values.get('zip', ''), true, 'text', '4 digits') }}
           </div>
           <div class="reg-actions">
@@ -176,7 +176,7 @@
           <h3 class="lux-section-label" id="lux-event-heading"><span>05</span> Eventra Details</h3>
           {{ select_field('ticket_type', 'Ticket Type', ticket_types, form_values.get('ticket_type', ''), true) }}
           <div class="lux-field-grid">
-            {{ text_field('event_date', 'Event Date', form_values.get('event_date', ''), true, 'date') }}
+            {{ text_field('event_date', 'Event Date', form_values.get('event_date', ''), true, 'date', 'YYYY-MM-DD') }}
             {{ text_field('ticket_reference', 'Ticket Reference', form_values.get('ticket_reference', ''), true, 'text', 'xxxx-xxxx') }}
           </div>
           {{ text_field('special_requests', 'Special Requests', form_values.get('special_requests', ''), false, 'text', 'Optional notes') }}
