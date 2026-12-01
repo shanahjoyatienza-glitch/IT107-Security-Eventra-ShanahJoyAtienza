@@ -37,6 +37,11 @@ warning at 5 seconds and a post-logout message. Setting it to `0` restores the
 seeded **8 minutes** for a rubric-exact demonstration. The seed value above is
 unchanged and remains the documented requirement.
 
+**Demo IP-block override:** `DEMO_IP_THRESHOLD = 999` keeps earlier test failures
+from blocking this machine and hiding the 3-attempt lockout demo. Set it to `0`
+to restore the seeded threshold of **8 failures in 10 minutes** and verify the
+IP-blocking protection (rubric S4). The seeded value above is unchanged.
+
 **Demo lockout override:** the private config also contains
 `DEMO_LOCKOUT_1_SECONDS = 30`, so the tier-1 lockout after 3 failed logins lasts
 **30 seconds** for the live demo (tiers 2 and 3 remain 46 and 92 seconds). Set it

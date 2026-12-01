@@ -88,6 +88,12 @@ LOCKOUT_SECONDS = {
     2: SEED["lockout_2"],
     3: SEED["lockout_3"],
 }
+# Demo override for IP blocking (0 restores the seeded threshold of 8).
+try:
+    _demo_ip_threshold = int(conf("DEMO_IP_THRESHOLD", 0) or 0)
+except (TypeError, ValueError):
+    _demo_ip_threshold = 0
+IP_THRESHOLD = _demo_ip_threshold if _demo_ip_threshold > 0 else SEED["ip_threshold"]
 IP_WINDOW_SECONDS = 600
 IP_BLOCK_SECONDS = 600
 OTP_MAX_ATTEMPTS = 3
@@ -953,7 +959,7 @@ def count_ip_failures(ip):
 
 def block_ip_if_needed(ip):
     blocked, _ = is_ip_blocked(ip)
-    if blocked or count_ip_failures(ip) < SEED["ip_threshold"]:
+    if blocked or count_ip_failures(ip) < IP_THRESHOLD:
         return
     conn = get_db_connection()
     conn.execute("INSERT INTO ip_blocks (ip_address, blocked_until, created_at) VALUES (?,?,?)",
