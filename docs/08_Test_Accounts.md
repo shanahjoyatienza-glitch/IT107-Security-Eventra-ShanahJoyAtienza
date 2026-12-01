@@ -46,6 +46,11 @@ visible during the demo.
   (60-second cooldown, 3 resends per 15 minutes).
 - Lockout tiers are 23 / 46 / 92 seconds at 3 / 6 / 9 consecutive failures;
   an alert email is sent once per tier.
+- Before a fresh lockout demonstration run `python scripts/reset_demo.py`. It
+  clears IP blocks, per-account failure counters, alert deduplication and stale
+  sessions, while keeping the append-only activity log. Without it, earlier test
+  failures can trigger the 8-failure IP block and show “Too many failed attempts”
+  instead of the 3-attempt / 30-second account lockout.
 - **Idle timeout is currently 10 seconds for the live demo** (warning appears at
   5 seconds, then `You have been logged out due to inactivity.`). This is a
   config override, not a change to the seeded 8-minute value. Set
