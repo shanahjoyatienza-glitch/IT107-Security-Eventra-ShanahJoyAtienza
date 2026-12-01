@@ -61,7 +61,10 @@ Messages are defined server-side in `app.py` (`validate_name`, `validate_registr
 
 | Situation | Exact message |
 |---|---|
-| Wrong username or password (both cases) | `<ordinal> attempt - Invalid username or password.` (e.g. `1st attempt - Invalid username or password.`) — the counter comes only from the session, so an unknown username and a wrong password look identical |
+| Wrong username or password, 1st failure | `1st attempt - Invalid username or password. 2 attempts remaining before a 30-second lockout.` |
+| Wrong username or password, 2nd failure | `2nd attempt - Invalid username or password. 1 attempt remaining before a 30-second lockout.` |
+| Wrong username or password, 3rd failure | `3rd attempt - Invalid username or password. Account locked for 30 seconds.` |
+| Wrong username or password (all cases) | The counter comes only from the session, so an unknown username and a wrong password look identical |
 | Missing username or password | `Please enter your username and password.` |
 | Account locked | `Account temporarily locked. Try again in <n> seconds.` |
 | IP blocked | `Too many failed attempts. Try again in <n> seconds.` |

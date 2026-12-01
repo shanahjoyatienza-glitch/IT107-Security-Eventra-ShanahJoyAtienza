@@ -1333,6 +1333,16 @@ def begin_login(force_admin=False):
     sess()["last_login_username"] = identifier
     generic = "Invalid username or password."
 
+    def failed_attempt_message():
+        """Show at most attempts 1-3; the visible counter is session-only."""
+        attempt = min(int(sess().get("login_failed", 0)), 3)
+        base = f"{ordinal(attempt)} attempt - {generic}"
+        if attempt < 3:
+            left = 3 - attempt
+            return (f"{base} {left} {'attempt' if left == 1 else 'attempts'} remaining "
+                    f"before a {LOCKOUT_SECONDS[1]}-second lockout.")
+        return f"{base} Account locked for {LOCKOUT_SECONDS[1]} seconds."
+
     if not identifier or not password:
         flash_msg("Please enter your username and password.", "error")
         return redirect(url_for("admin_login_page") if force_admin else url_for("index"))
@@ -1344,12 +1354,15 @@ def begin_login(force_admin=False):
         return redirect(url_for("admin_login_page") if force_admin else url_for("index"))
 
     user = get_user(identifier)
+    # Once a lockout episode has expired, start a fresh 3-attempt window.
+    if int(sess().get("login_failed", 0)) >= 3 and lockout_remaining(user) <= 0:
+        sess()["login_failed"] = 0
     if user is None:
         check_password_hash(DUMMY_HASH, password)
         log_event("LOGIN_FAILED", identifier)
         record_failure(None, identifier)
-        sess()["login_failed"] = int(sess().get("login_failed", 0)) + 1
-        flash_msg(f"{ordinal(sess()['login_failed'])} attempt - {generic}", "error")
+        sess()["login_failed"] = min(int(sess().get("login_failed", 0)) + 1, 3)
+        flash_msg(failed_attempt_message(), "error")
         return redirect(url_for("admin_login_page") if force_admin else url_for("index"))
 
     remaining_lock = lockout_remaining(user)
@@ -1359,8 +1372,8 @@ def begin_login(force_admin=False):
 
     if not check_password_hash(user["password_hash"], password):
         record_failure(user, identifier)
-        sess()["login_failed"] = int(sess().get("login_failed", 0)) + 1
-        flash_msg(f"{ordinal(sess()['login_failed'])} attempt - {generic}", "error")
+        sess()["login_failed"] = min(int(sess().get("login_failed", 0)) + 1, 3)
+        flash_msg(failed_attempt_message(), "error")
         return redirect(url_for("admin_login_page") if force_admin else url_for("index"))
 
     if force_admin and user["role"] != "admin":
