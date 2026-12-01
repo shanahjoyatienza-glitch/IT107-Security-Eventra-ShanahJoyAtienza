@@ -24,9 +24,15 @@
 
     <div class="lux-panel lux-panel--center">
       {% if lockout and lockout.remaining > 0 %}
-      <div class="lockout-banner" id="lockoutBanner" data-remaining="{{ lockout.remaining }}">
-        Account temporarily locked. Try again in
-        <span id="lockoutSeconds">{{ lockout.remaining }}</span> seconds.
+      <div class="lockout-banner" id="lockoutBanner"
+           data-remaining="{{ lockout.remaining }}" data-total="{{ lockout.remaining }}">
+        <div class="lockout-clock">
+          <span id="lockoutSeconds">{{ lockout.remaining }}</span>
+          <small>SECONDS</small>
+        </div>
+        <p class="lockout-title">Account temporarily locked</p>
+        <p class="lockout-text">You can try to log in again when the countdown reaches zero.</p>
+        <div class="lockout-progress"><div id="lockoutProgress" class="lockout-progress-fill"></div></div>
       </div>
       {% endif %}
 

@@ -1050,13 +1050,55 @@ body.lux-page .lockout-banner {
   position: relative;
   z-index: 4;
   margin-bottom: 20px;
-  padding: 12px 16px;
+  padding: 16px 18px 18px;
   border-radius: 11px;
-  border: 1px solid rgba(248, 113, 113, 0.35);
-  background: rgba(60, 12, 20, 0.45);
+  border: 1px solid rgba(248, 113, 113, 0.45);
+  background: linear-gradient(140deg, rgba(80, 14, 24, 0.7), rgba(30, 8, 18, 0.6));
+  box-shadow: 0 0 28px rgba(248, 113, 113, 0.12);
   color: #ffd9d9;
   text-align: center;
   font-size: 12px;
+}
+body.lux-page .lockout-clock {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+body.lux-page .lockout-clock span {
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1;
+  color: #fff6d8;
+  letter-spacing: 0.04em;
+}
+body.lux-page .lockout-clock small {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #f87171;
+}
+body.lux-page .lockout-title {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+body.lux-page .lockout-text { margin: 0 0 12px; color: #f0c8c8; }
+body.lux-page .lockout-progress {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+body.lux-page .lockout-progress-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #f87171, #f7d774);
+  transition: width 0.9s linear;
 }
 
 /* --------------------------------------------------------------------------

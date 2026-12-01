@@ -461,9 +461,14 @@
   var banner = el('lockoutBanner');
   if (banner) {
     var remaining = parseInt(banner.dataset.remaining || '0', 10);
+    var total = parseInt(banner.dataset.total || remaining, 10) || remaining || 1;
     var secondsNode = el('lockoutSeconds');
-    var submit = el('loginSubmit');
+    var progress = el('lockoutProgress');
+    var loginFields = loginForm
+      ? Array.prototype.slice.call(loginForm.querySelectorAll('input, button, select'))
+      : [];
     var registerLinks = [el('registerLink'), el('headerRegisterLink')].filter(Boolean);
+
     function setRegisterLinksDisabled(disabled) {
       registerLinks.forEach(function (link) {
         if (disabled) {
@@ -477,19 +482,28 @@
         }
       });
     }
-    /* Disable immediately when the lockout banner is rendered on the server. */
-    if (submit) { submit.disabled = true; }
-    setRegisterLinksDisabled(true);
+    function setFieldsDisabled(disabled) {
+      loginFields.forEach(function (field) { field.disabled = disabled; });
+      setRegisterLinksDisabled(disabled);
+    }
+    function updateProgress(seconds) {
+      if (progress) {
+        progress.style.width = Math.max(0, Math.min(100, (seconds / total) * 100)) + '%';
+      }
+    }
+    /* The form is unusable while the banner says it is locked. */
+    setFieldsDisabled(true);
+    updateProgress(remaining);
     var tick = setInterval(function () {
       remaining--;
       if (remaining <= 0) {
         clearInterval(tick);
         banner.remove();
-        if (submit) { submit.disabled = false; }
-        setRegisterLinksDisabled(false);
+        setFieldsDisabled(false);
         return;
       }
       if (secondsNode) { secondsNode.textContent = remaining; }
+      updateProgress(remaining);
     }, 1000);
   }
 
