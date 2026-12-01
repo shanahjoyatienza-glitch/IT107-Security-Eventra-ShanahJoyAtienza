@@ -16,6 +16,7 @@
 
 {% block content %}
 {% include '_luxury_background.html' %}
+{% set locked = lockout and lockout.remaining > 0 %}
 
 <div class="lux-tilt">
   <section class="lux-auth">
@@ -59,7 +60,7 @@
               </svg>
             </span>
             <input id="login_username" name="username" type="text"
-                   placeholder="Your username" autocomplete="username">
+                   placeholder="Your username" autocomplete="username"{% if locked %} disabled{% endif %}>
           </div>
           <span class="field-error" id="err-login-username"></span>
         </div>
@@ -75,8 +76,8 @@
               </svg>
             </span>
             <input id="login_password" name="password" type="password"
-                   placeholder="Your password" autocomplete="current-password">
-            <button type="button" id="showPassword" class="lux-toggle" aria-label="Show password">
+                   placeholder="Your password" autocomplete="current-password"{% if locked %} disabled{% endif %}>
+            <button type="button" id="showPassword" class="lux-toggle" aria-label="Show password"{% if locked %} disabled{% endif %}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z"></path>
@@ -90,7 +91,7 @@
 
         <div class="lux-row">
           <label class="lux-check">
-            <input type="checkbox" name="remember" value="1">
+            <input type="checkbox" name="remember" value="1"{% if locked %} disabled{% endif %}>
             <span>Remember me</span>
           </label>
           {% if s.get('login_failed', 0) >= seed.forgot_after %}
@@ -102,7 +103,7 @@
 
         {{ captcha('login') }}
 
-        <button type="submit" id="loginSubmit" class="lux-btn lux-reveal d6">Sign In</button>
+        <button type="submit" id="loginSubmit" class="lux-btn lux-reveal d6"{% if locked %} disabled{% endif %}>Sign In</button>
       </form>
 
       <footer class="lux-form-foot lux-reveal d7">

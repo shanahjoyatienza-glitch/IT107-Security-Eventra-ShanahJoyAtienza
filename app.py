@@ -927,11 +927,23 @@ def lockout_remaining(user):
 
 
 def lockout_info():
-    username = sess().get("last_login_username", "")
-    if not username:
-        return {"remaining": 0, "tier": 0}
-    user = get_user(username)
-    return {"remaining": lockout_remaining(user), "tier": user["lockout_tier"] if user else 0}
+    """Report the lockout that started in this session, even if the username field changed."""
+    s = sess()
+    uid = s.get("locked_user_id")
+    user = None
+    if uid:
+        conn = get_db_connection()
+        user = conn.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
+        conn.close()
+    if user is None:
+        username = s.get("last_login_username", "")
+        if not username:
+            return {"remaining": 0, "tier": 0}
+        user = get_user(username)
+    remaining = lockout_remaining(user)
+    if uid and remaining <= 0:
+        s.pop("locked_user_id", None)
+    return {"remaining": remaining, "tier": user["lockout_tier"] if user else 0}
 
 
 def is_ip_blocked(ip):
@@ -990,6 +1002,7 @@ def record_failure(user, username_typed):
     conn.close()
     log_event("LOGIN_FAILED", username_typed, user["id"])
     if tier:
+        sess()["locked_user_id"] = user["id"]
         log_event("LOCKOUT_TIER_%d" % tier, username_typed, user["id"], details="failures=" + str(count))
         conn = get_db_connection()
         already = conn.execute("SELECT id FROM alert_events WHERE user_id=? AND tier=? AND episode=?",

@@ -28,11 +28,11 @@
          src="{{ url_for('captcha_image', purpose=purpose) }}"
          width="220" height="54" alt="CAPTCHA characters">
     <button type="button" class="small-button captcha-refresh"
-            data-captcha-refresh="{{ url_for('captcha_refresh', purpose=purpose) }}">Refresh</button>
+            data-captcha-refresh="{{ url_for('captcha_refresh', purpose=purpose) }}"{% if lockout and lockout.remaining > 0 %} disabled{% endif %}>Refresh</button>
   </div>
   <label for="captcha_text_{{ purpose }}">Type the answer<span class="req">*</span></label>
   <input id="captcha_text_{{ purpose }}" name="captcha_text" type="text"
-         maxlength="8" placeholder="Type the 5 characters" autocomplete="off">
+         maxlength="8" placeholder="Type the 5 characters" autocomplete="off"{% if lockout and lockout.remaining > 0 %} disabled{% endif %}>
   <span class="field-error" id="err-captcha-{{ purpose }}" aria-live="polite"></span>
 </div>
 {% endmacro %}
