@@ -131,3 +131,15 @@ reservation history and notification centre first-class pages instead of hiding
 them in the dashboard. Logout still only appears for authenticated users and is
 confirmed before navigating. The prospect name is rendered above the header on
 every page, and header links are right-aligned.
+
+## 15. Server-authoritative login lockout
+
+Failures are counted in `users.failed_attempts` inside a `BEGIN IMMEDIATE`
+transaction so concurrent wrong requests cannot both read count 2 and write 3.
+The 3rd failure sets `locked_until = now + 30 s` (demo override; the seeded
+value is 23 s). Every login request checks `locked_until` before the password,
+and the login page disables its inputs from the server-rendered remaining time.
+An expired lock is cleared server-side (`failed_attempts = 0`,
+`locked_until = NULL`) and logged as `LOGIN_UNLOCKED`; a successful login also
+resets the counter. Unknown usernames use a server-side session throttle with
+the same messages, so no account-existence is revealed.

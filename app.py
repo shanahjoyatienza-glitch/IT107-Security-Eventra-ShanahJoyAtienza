@@ -929,6 +929,15 @@ def lockout_remaining(user):
 def lockout_info():
     """Report the lockout that started in this session, even if the username field changed."""
     s = sess()
+    anon_lock = s.get("anon_locked_until")
+    if anon_lock:
+        until = parse_ts(anon_lock)
+        remaining = max(0, int((until - utcnow()).total_seconds())) if until else 0
+        if remaining <= 0:
+            s.pop("anon_locked_until", None)
+            s["login_failed"] = 0
+        else:
+            return {"remaining": remaining, "tier": 0}
     uid = s.get("locked_user_id")
     user = None
     if uid:
@@ -987,17 +996,22 @@ def record_failure(user, username_typed):
     blocked_now, _ = is_ip_blocked(request.remote_addr or "0.0.0.0")
     if user is None:
         block_ip_if_needed(request.remote_addr or "0.0.0.0")
-        return
+        return 0
     conn = get_db_connection()
-    count = int(user["failed_attempts"] or 0) + 1
+    # Serialise concurrent failures on the same account: SQLite takes a write
+    # lock here, so two requests cannot both read count=2 and both write 3.
+    conn.execute("BEGIN IMMEDIATE")
+    row = conn.execute("SELECT failed_attempts, lockout_tier, locked_until FROM users WHERE id=?",
+                       (user["id"],)).fetchone()
+    count = int(row["failed_attempts"] or 0) + 1
     tier = 0
-    locked_until = user["locked_until"]
+    locked_until = row["locked_until"]
     if count in (3, 6, 9):
         tier = {3: 1, 6: 2, 9: 3}[count]
         seconds = LOCKOUT_SECONDS[tier]
         locked_until = (utcnow() + timedelta(seconds=seconds)).strftime("%Y-%m-%d %H:%M:%S")
     conn.execute("UPDATE users SET failed_attempts=?, lockout_tier=?, locked_until=? WHERE id=?",
-                 (count, tier or (user["lockout_tier"] or 0), locked_until, user["id"]))
+                 (count, tier or (row["lockout_tier"] or 0), locked_until, user["id"]))
     conn.commit()
     conn.close()
     log_event("LOGIN_FAILED", username_typed, user["id"])
@@ -1018,6 +1032,7 @@ def record_failure(user, username_typed):
                                    [f"Failed attempts: {count}",
                                     f"Lockout tier: {tier} ({LOCKOUT_SECONDS[tier]} seconds)"])
     block_ip_if_needed(request.remote_addr or "0.0.0.0")
+    return count
 
 
 def password_is_weak(password):
@@ -1366,6 +1381,18 @@ def begin_login(force_admin=False):
         flash_msg("Please enter your username and password.", "error")
         return redirect(url_for("admin_login_page") if force_admin else url_for("index"))
 
+    # Unknown usernames cannot be stored per account, so their throttle lives
+    # in the server-side session. The response is identical to a locked account.
+    anon_lock = sess().get("anon_locked_until")
+    if anon_lock:
+        until = parse_ts(anon_lock)
+        left = max(0, int((until - utcnow()).total_seconds())) if until else 0
+        if left > 0:
+            flash_msg(f"Too many failed attempts. Try again in {left} seconds.", "error")
+            return redirect(url_for("admin_login_page") if force_admin else url_for("index"))
+        sess().pop("anon_locked_until", None)
+        sess()["login_failed"] = 0
+
     ip = request.remote_addr or "0.0.0.0"
     blocked, remaining = is_ip_blocked(ip)
     if blocked:
@@ -1373,14 +1400,26 @@ def begin_login(force_admin=False):
         return redirect(url_for("admin_login_page") if force_admin else url_for("index"))
 
     user = get_user(identifier)
-    # Once a lockout episode has expired, start a fresh 3-attempt window.
-    if int(sess().get("login_failed", 0)) >= 3 and lockout_remaining(user) <= 0:
+    # The server clears an expired lock and resets the counter to zero.
+    if user and user["locked_until"] and lockout_remaining(user) <= 0:
+        conn = get_db_connection()
+        conn.execute("UPDATE users SET failed_attempts=0, lockout_tier=0, locked_until=NULL "
+                     "WHERE id=?", (user["id"],))
+        conn.commit()
+        conn.close()
+        log_event("LOGIN_UNLOCKED", identifier, user["id"])
+        user = get_user(identifier)
         sess()["login_failed"] = 0
+        sess().pop("locked_user_id", None)
     if user is None:
         check_password_hash(DUMMY_HASH, password)
         log_event("LOGIN_FAILED", identifier)
         record_failure(None, identifier)
-        sess()["login_failed"] = min(int(sess().get("login_failed", 0)) + 1, 3)
+        count = min(int(sess().get("login_failed", 0)) + 1, 3)
+        sess()["login_failed"] = count
+        if count >= 3:
+            sess()["anon_locked_until"] = (utcnow() + timedelta(seconds=LOCKOUT_SECONDS[1])) \
+                .strftime("%Y-%m-%d %H:%M:%S")
         flash_msg(failed_attempt_message(), "error")
         return redirect(url_for("admin_login_page") if force_admin else url_for("index"))
 
@@ -1390,8 +1429,8 @@ def begin_login(force_admin=False):
         return redirect(url_for("admin_login_page") if force_admin else url_for("index"))
 
     if not check_password_hash(user["password_hash"], password):
-        record_failure(user, identifier)
-        sess()["login_failed"] = min(int(sess().get("login_failed", 0)) + 1, 3)
+        count = record_failure(user, identifier)
+        sess()["login_failed"] = min(count, 3)
         flash_msg(failed_attempt_message(), "error")
         return redirect(url_for("admin_login_page") if force_admin else url_for("index"))
 
@@ -1407,6 +1446,8 @@ def begin_login(force_admin=False):
                  (user["id"],))
     code, expires = create_otp(conn, user["id"], "login")
     conn.close()
+    sess().pop("anon_locked_until", None)
+    sess().pop("locked_user_id", None)
     recipient = delivery_email(user)
     sess()["otp_context"] = {"user_id": user["id"], "purpose": "login",
                              "email": recipient, "name": user["first_name"],
