@@ -37,6 +37,11 @@ warning at 5 seconds and a post-logout message. Setting it to `0` restores the
 seeded **8 minutes** for a rubric-exact demonstration. The seed value above is
 unchanged and remains the documented requirement.
 
+**Demo lockout override:** the private config also contains
+`DEMO_LOCKOUT_1_SECONDS = 10`, so the tier-1 lockout after 3 failed logins lasts
+**10 seconds** for the live demo (tiers 2 and 3 remain 46 and 92 seconds). Set it
+to `0` to restore the seeded **23 seconds**. The seed values above are unchanged.
+
 The short timeout applies only to **authenticated** sessions. Anonymous
 login/register/forgot pages keep their CSRF token and CAPTCHA answer for 30
 minutes, so a demo user has time to read the image CAPTCHA and type the answer

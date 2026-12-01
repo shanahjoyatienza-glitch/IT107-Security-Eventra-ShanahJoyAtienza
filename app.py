@@ -78,6 +78,16 @@ IDLE_SECONDS = _demo_idle if _demo_idle > 0 else SEED["idle_minutes"] * 60
 # Anonymous pages (login/register/forgot) hold CSRF + CAPTCHA in the session.
 # They must not expire while someone is still typing a 10-second demo timeout.
 PUBLIC_SESSION_SECONDS = 30 * 60
+# Demo override for the first lockout tier (0 restores the seeded 23 seconds).
+try:
+    _demo_lock1 = int(conf("DEMO_LOCKOUT_1_SECONDS", 0) or 0)
+except (TypeError, ValueError):
+    _demo_lock1 = 0
+LOCKOUT_SECONDS = {
+    1: _demo_lock1 if _demo_lock1 > 0 else SEED["lockout_1"],
+    2: SEED["lockout_2"],
+    3: SEED["lockout_3"],
+}
 IP_WINDOW_SECONDS = 600
 IP_BLOCK_SECONDS = 600
 OTP_MAX_ATTEMPTS = 3
@@ -966,7 +976,7 @@ def record_failure(user, username_typed):
     locked_until = user["locked_until"]
     if count in (3, 6, 9):
         tier = {3: 1, 6: 2, 9: 3}[count]
-        seconds = {1: SEED["lockout_1"], 2: SEED["lockout_2"], 3: SEED["lockout_3"]}[tier]
+        seconds = LOCKOUT_SECONDS[tier]
         locked_until = (utcnow() + timedelta(seconds=seconds)).strftime("%Y-%m-%d %H:%M:%S")
     conn.execute("UPDATE users SET failed_attempts=?, lockout_tier=?, locked_until=? WHERE id=?",
                  (count, tier or (user["lockout_tier"] or 0), locked_until, user["id"]))
@@ -987,7 +997,7 @@ def record_failure(user, username_typed):
             conn.close()
             send_alert_email_async(user, "Failed sign-in attempts on your account",
                                    [f"Failed attempts: {count}",
-                                    f"Lockout tier: {tier} ({ {1:SEED['lockout_1'],2:SEED['lockout_2'],3:SEED['lockout_3']}[tier] } seconds)"])
+                                    f"Lockout tier: {tier} ({LOCKOUT_SECONDS[tier]} seconds)"])
     block_ip_if_needed(request.remote_addr or "0.0.0.0")
 
 
