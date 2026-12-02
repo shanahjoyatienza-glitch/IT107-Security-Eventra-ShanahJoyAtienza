@@ -78,16 +78,16 @@ IDLE_SECONDS = _demo_idle if _demo_idle > 0 else SEED["idle_minutes"] * 60
 # Anonymous pages (login/register/forgot) hold CSRF + CAPTCHA in the session.
 # They must not expire while someone is still typing a 10-second demo timeout.
 PUBLIC_SESSION_SECONDS = 30 * 60
-# Demo override for the first lockout tier (0 restores the seeded 23 seconds).
-try:
-    _demo_lock1 = int(conf("DEMO_LOCKOUT_1_SECONDS", 0) or 0)
-except (TypeError, ValueError):
-    _demo_lock1 = 0
-LOCKOUT_SECONDS = {
-    1: _demo_lock1 if _demo_lock1 > 0 else SEED["lockout_1"],
-    2: SEED["lockout_2"],
-    3: SEED["lockout_3"],
-}
+# Demo escalation ladder (0 restores the seeded value for that tier).
+def _demo_lockout(tier):
+    try:
+        value = int(conf(f"DEMO_LOCKOUT_{tier}_SECONDS", 0) or 0)
+    except (TypeError, ValueError):
+        value = 0
+    return value if value > 0 else SEED[f"lockout_{tier}"]
+
+
+LOCKOUT_SECONDS = {tier: _demo_lockout(tier) for tier in (1, 2, 3)}
 # Demo override for IP blocking (0 restores the seeded threshold of 8).
 try:
     _demo_ip_threshold = int(conf("DEMO_IP_THRESHOLD", 0) or 0)
@@ -952,6 +952,7 @@ def lockout_info():
     remaining = lockout_remaining(user)
     if uid and remaining <= 0:
         s.pop("locked_user_id", None)
+        s.pop("last_lock_tier", None)
     return {"remaining": remaining, "tier": user["lockout_tier"] if user else 0}
 
 
@@ -1017,6 +1018,7 @@ def record_failure(user, username_typed):
     log_event("LOGIN_FAILED", username_typed, user["id"])
     if tier:
         sess()["locked_user_id"] = user["id"]
+        sess()["last_lock_tier"] = tier
         log_event("LOCKOUT_TIER_%d" % tier, username_typed, user["id"], details="failures=" + str(count))
         conn = get_db_connection()
         already = conn.execute("SELECT id FROM alert_events WHERE user_id=? AND tier=? AND episode=?",
@@ -1372,10 +1374,13 @@ def begin_login(force_admin=False):
         attempt = min(int(sess().get("login_failed", 0)), 3)
         base = f"{ordinal(attempt)} attempt - {generic}"
         if attempt < 3:
+            stored = int(user["failed_attempts"] or 0) if user else 0
+            next_tier = min(3, (stored // 3) + 1)
             left = 3 - attempt
             return (f"{base} {left} {'attempt' if left == 1 else 'attempts'} remaining "
-                    f"before a {LOCKOUT_SECONDS[1]}-second lockout.")
-        return f"{base} Account locked for {LOCKOUT_SECONDS[1]} seconds."
+                    f"before a {LOCKOUT_SECONDS[next_tier]}-second lockout.")
+        tier = int(sess().get("last_lock_tier", 1))
+        return f"{base} Account locked for {LOCKOUT_SECONDS[tier]} seconds."
 
     if not identifier or not password:
         flash_msg("Please enter your username and password.", "error")
@@ -1403,7 +1408,8 @@ def begin_login(force_admin=False):
     # The server clears an expired lock and resets the counter to zero.
     if user and user["locked_until"] and lockout_remaining(user) <= 0:
         conn = get_db_connection()
-        conn.execute("UPDATE users SET failed_attempts=0, lockout_tier=0, locked_until=NULL "
+        # Keep the cumulative count so the next set of 3 failures escalates.
+        conn.execute("UPDATE users SET lockout_tier=0, locked_until=NULL "
                      "WHERE id=?", (user["id"],))
         conn.commit()
         conn.close()
@@ -1411,6 +1417,7 @@ def begin_login(force_admin=False):
         user = get_user(identifier)
         sess()["login_failed"] = 0
         sess().pop("locked_user_id", None)
+        sess().pop("last_lock_tier", None)
     if user is None:
         check_password_hash(DUMMY_HASH, password)
         log_event("LOGIN_FAILED", identifier)
@@ -1448,6 +1455,7 @@ def begin_login(force_admin=False):
     conn.close()
     sess().pop("anon_locked_until", None)
     sess().pop("locked_user_id", None)
+    sess().pop("last_lock_tier", None)
     recipient = delivery_email(user)
     sess()["otp_context"] = {"user_id": user["id"], "purpose": "login",
                              "email": recipient, "name": user["first_name"],

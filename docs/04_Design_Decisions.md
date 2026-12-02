@@ -136,10 +136,12 @@ every page, and header links are right-aligned.
 
 Failures are counted in `users.failed_attempts` inside a `BEGIN IMMEDIATE`
 transaction so concurrent wrong requests cannot both read count 2 and write 3.
-The 3rd failure sets `locked_until = now + 30 s` (demo override; the seeded
-value is 23 s). Every login request checks `locked_until` before the password,
-and the login page disables its inputs from the server-rendered remaining time.
-An expired lock is cleared server-side (`failed_attempts = 0`,
-`locked_until = NULL`) and logged as `LOGIN_UNLOCKED`; a successful login also
-resets the counter. Unknown usernames use a server-side session throttle with
-the same messages, so no account-existence is revealed.
+The 3rd failure sets `locked_until = now + 15 s`; the next 3 cumulative failures
+use 30 s, then 60 s (demo escalation; seeded values are 23 / 46 / 92 s). Every
+login request checks `locked_until` before the password, and the login page
+disables its inputs from the server-rendered remaining time. An expired lock is
+cleared server-side (`locked_until = NULL`) while the cumulative count is kept
+so the ladder escalates, and the event is logged as `LOGIN_UNLOCKED`; a
+successful login resets the counter and the ladder. Unknown usernames use a
+server-side session throttle with the same messages, so no account-existence is
+revealed.

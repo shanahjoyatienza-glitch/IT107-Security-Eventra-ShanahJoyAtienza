@@ -42,10 +42,12 @@ from blocking this machine and hiding the 3-attempt lockout demo. Set it to `0`
 to restore the seeded threshold of **8 failures in 10 minutes** and verify the
 IP-blocking protection (rubric S4). The seeded value above is unchanged.
 
-**Demo lockout override:** the private config also contains
-`DEMO_LOCKOUT_1_SECONDS = 30`, so the tier-1 lockout after 3 failed logins lasts
-**30 seconds** for the live demo (tiers 2 and 3 remain 46 and 92 seconds). Set it
-to `0` to restore the seeded **23 seconds**. The seed values above are unchanged.
+**Demo lockout escalation:** the private config contains
+`DEMO_LOCKOUT_1_SECONDS = 15`, `DEMO_LOCKOUT_2_SECONDS = 30` and
+`DEMO_LOCKOUT_3_SECONDS = 60`. Every set of 3 cumulative failures escalates the
+lock: 15 s → 30 s → 60 s. A successful login resets the ladder; an expired lock
+keeps the cumulative count so the next 3 failures use the next tier. Set any
+value to `0` to restore its seeded value (23 / 46 / 92 seconds).
 
 The short timeout applies only to **authenticated** sessions. Anonymous
 login/register/forgot pages keep their CSRF token and CAPTCHA answer for 30
