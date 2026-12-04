@@ -11,9 +11,9 @@ SECRET_KEY = "CHANGE_ME_TO_A_LONG_RANDOM_SECRET"
 DB_NAME = "REPLACE_WITH_ABSOLUTE_PATH_TO/eventra.db"
 
 # Gmail SMTP -- use a 16-character Google APP PASSWORD, not your Gmail password.
-SENDER_EMAIL = "sja.shanahjoyatienza@gmail.com"
+SENDER_EMAIL = "your.account@gmail.com"
 SENDER_PASSWORD = "YOUR_GMAIL_APP_PASSWORD_HERE"
-ADMIN_EMAIL = "sja.shanahjoyatienza@gmail.com"   # inbox that receives admin OTPs and alerts
+ADMIN_EMAIL = "admin@example.com"   # inbox that receives admin OTPs and alerts
 
 # Google reCAPTCHA v2 keys for this site.
 RECAPTCHA_SITE_KEY = "YOUR_RECAPTCHA_SITE_KEY"
